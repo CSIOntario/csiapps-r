@@ -15,16 +15,17 @@ and can be overridden per call with the \code{sandbox} argument of
 \code{\link[=make_request]{make_request()}}. Because the production and sandbox workflows use the same
 calls, no code changes are needed when moving from development to deployment.
 
-The sandbox emulates three endpoints:
+The sandbox emulates three v2 endpoints (unversioned warehouse paths are
+also accepted for compatibility):
 \itemize{
-\item \verb{GET api/warehouse/data-sources/\{uuid\}} -- returns the schema previously
+\item \verb{GET api/warehouse/v2/data-sources/\{uuid\}} -- returns the schema previously
 registered with \code{\link[=register_sandbox_schema]{register_sandbox_schema()}}, nested under
 \code{head_primary_definition$schema} exactly like the real API.
-\item \verb{POST api/warehouse/ingestion/primary/} -- validates \code{body$records}
+\item \verb{POST api/warehouse/v2/ingestion/primary/} -- validates \code{body$records}
 against the registered schema for \code{body$source} (using \code{jsonvalidate})
 and, on success, stores them in memory and writes the JSON payload to a
 per-source folder on disk for inspection (see \code{\link[=browse_sandbox]{browse_sandbox()}}).
-\item \verb{GET api/warehouse/data-records} -- returns previously ingested records
+\item \verb{GET api/warehouse/v2/data-records} -- returns previously ingested records
 for \code{query$source_uuid}, each wrapped in the same envelope
 (\code{data}, \code{subject}, \code{created_at}, ...) the real API returns.
 }

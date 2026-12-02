@@ -1,6 +1,6 @@
 # ---- CSI APPS/Warehouse constants ----
-SPORT_ORG_ENDPOINT <- "/api/registration/organization/"
-PROFILE_ENDPOINT <- "/api/registration/profile/"
+SPORT_ORG_ENDPOINT <- "/api/registration/v2/organization/"
+PROFILE_ENDPOINT <- "/api/registration/v2/profile/"
 
 # environment variables
 package_state <- new.env(parent = emptyenv())
@@ -9,7 +9,7 @@ VALID_INSTITUTES <- c("csipacific", "csiontario", "csiatlantic")
 SITE_URL <- function() paste0("https://apps.", package_state$INSTITUTE, ".ca")
 CSIAPPS_AUTH_URL <- function() paste0(SITE_URL(), "/o/authorize/")
 CSIAPPS_TOKEN_URL <- function() paste0(SITE_URL(), "/o/token/")
-CSIAPPS_USERINFO_URL <- function() paste0(SITE_URL(), "/api/csiauth/me")
+CSIAPPS_USERINFO_URL <- function() paste0(SITE_URL(), "/api/csiauth/v2/me/")
 
 #' Set the target institute for API calls
 #'
@@ -141,7 +141,7 @@ fetch_org_options <- function(token = NULL, sandbox = is_sandbox_mode()) {
   }
   if (!nzchar(token)) .auth_gate("fetch_org_options")
 
-  url <- paste0(SITE_URL(), SPORT_ORG_ENDPOINT)  # "/api/registration/organization/"
+  url <- paste0(SITE_URL(), SPORT_ORG_ENDPOINT)  # "/api/registration/v2/organization/"
 
   req <- httr2::request(url) |>
     httr2::req_headers(
@@ -281,7 +281,7 @@ fetch_profile <- function(token = NULL, profile_id, sandbox = is_sandbox_mode())
     return(if (length(hit)) hit[[1]] else NULL)
   }
   enc_id <- utils::URLencode(as.character(profile_id), reserved = TRUE)
-  make_request(paste0(PROFILE_ENDPOINT, enc_id), token = token,
+  make_request(paste0(PROFILE_ENDPOINT, enc_id, "/"), token = token,
                headers = list(Accept = "application/json"), sandbox = FALSE)
 }
 
@@ -507,7 +507,7 @@ token_ready <- function() {
 #' @param sandbox If TRUE, the request is routed to the local sandbox instead of
 #' the real REST API: no network call is made and no authentication is required.
 #' Only the **warehouse** endpoints are emulated; registration and auth endpoints
-#' (e.g. `api/registration/...`, `api/csiauth/me/`) are not, and raise a 501 in
+#' (e.g. `api/registration/...`, `api/csiauth/v2/me/`) are not, and raise a 501 in
 #' sandbox unless `sandbox = FALSE` (for registration reads, use
 #' [fetch_org_options()] / [fetch_profiles()] instead). Defaults to
 #' [is_sandbox_mode()], which is **TRUE by default**. Disable sandbox mode
@@ -690,7 +690,7 @@ fetch_ams_mapping <- function(
     stringsAsFactors = FALSE
   )
   pages <- make_request(
-    endpoint = "api/warehouse/data-records",
+    endpoint = "api/warehouse/v2/data-records",
     query = list(source_uuid = source_uuid),
     token = token,
     paginate = TRUE,

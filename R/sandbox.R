@@ -16,16 +16,17 @@
 #' [make_request()]. Because the production and sandbox workflows use the same
 #' calls, no code changes are needed when moving from development to deployment.
 #'
-#' The sandbox emulates three endpoints:
+#' The sandbox emulates three v2 endpoints (unversioned warehouse paths are
+#' also accepted for compatibility):
 #'
-#' * `GET api/warehouse/data-sources/{uuid}` -- returns the schema previously
+#' * `GET api/warehouse/v2/data-sources/{uuid}` -- returns the schema previously
 #'   registered with [register_sandbox_schema()], nested under
 #'   `head_primary_definition$schema` exactly like the real API.
-#' * `POST api/warehouse/ingestion/primary/` -- validates `body$records`
+#' * `POST api/warehouse/v2/ingestion/primary/` -- validates `body$records`
 #'   against the registered schema for `body$source` (using `jsonvalidate`)
 #'   and, on success, stores them in memory and writes the JSON payload to a
 #'   per-source folder on disk for inspection (see [browse_sandbox()]).
-#' * `GET api/warehouse/data-records` -- returns previously ingested records
+#' * `GET api/warehouse/v2/data-records` -- returns previously ingested records
 #'   for `query$source_uuid`, each wrapped in the same envelope
 #'   (`data`, `subject`, `created_at`, ...) the real API returns.
 #'
@@ -257,7 +258,7 @@ browse_sandbox <- function(source_uuid = NULL) {
 # Build one prod-shaped athlete profile. Identity (first/last) is supplied by
 # the caller and the sport-org link (sport$id) plus sport$name come from the
 # org; the remaining fields are schema-shaped placeholders so the object matches
-# the /api/registration/profile/ athlete payload.
+# the /api/registration/v2/profile/ athlete payload.
 .sandbox_make_profile <- function(id, sport_org_id, first, last) {
   # Athlete's sport name is the org's name, so profile and org stay coherent.
   org_name <- .sandbox_env$orgs[[as.character(sport_org_id)]]$name
@@ -423,7 +424,8 @@ create_profile <- function(n, sport_org_id, first_names = NULL, last_names = NUL
     verbose = FALSE,
     paginate = FALSE
   ) {
-  ep     <- normalize_endpoint(endpoint)
+  # Route v2 warehouse requests through the same local emulation as legacy paths.
+  ep     <- sub("^api/warehouse/v2/", "api/warehouse/", normalize_endpoint(endpoint))
   method <- toupper(method)
 
   message(sprintf("csiapps sandbox: emulating %s %s (no real API call made)", method, ep))

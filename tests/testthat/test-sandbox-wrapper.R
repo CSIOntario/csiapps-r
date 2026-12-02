@@ -59,7 +59,7 @@ test_that("Atlantic institute routes and renders correctly", {
   expect_identical(SITE_URL(), "https://apps.csiatlantic.ca")
   expect_identical(CSIAPPS_AUTH_URL(), "https://apps.csiatlantic.ca/o/authorize/")
   expect_identical(CSIAPPS_TOKEN_URL(), "https://apps.csiatlantic.ca/o/token/")
-  expect_identical(CSIAPPS_USERINFO_URL(), "https://apps.csiatlantic.ca/api/csiauth/me")
+  expect_identical(CSIAPPS_USERINFO_URL(), "https://apps.csiatlantic.ca/api/csiauth/v2/me/")
 
   html <- htmltools::renderTags(ui_wrapper(sandbox = TRUE))$html
   expect_match(

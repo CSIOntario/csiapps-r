@@ -24,7 +24,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">csiapps</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.3.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.2.1</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -112,7 +112,7 @@ the dedicated <a href="sandbox.html">Sandbox Mode</a> article.</p>
 <div class="section level3">
 <h3 id="authorization-status">Authorization Status<a class="anchor" aria-label="anchor" href="#authorization-status"></a>
 </h3>
-<p>The most basic endpoint is the <code>/api/csiauth/v2/me/</code>
+<p>The most basic endpoint is the <code>/api/csiauth/me/</code>
 endpoint, which can be used to check the status of the user making the
 request. This endpoint requires authentication, so if the request is
 successful, it indicates that your access token is valid and has the
@@ -123,14 +123,14 @@ your institute before authenticating.</p>
 <span><span class="fu"><a href="../reference/set_institute.html">set_institute</a></span><span class="op">(</span><span class="st">"csiontario"</span><span class="op">)</span> <span class="co"># also "csiatlantic"; "csipacific" is the default</span></span>
 <span></span>
 <span><span class="va">result</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/make_request.html">make_request</a></span><span class="op">(</span></span>
-<span>  endpoint <span class="op">=</span> <span class="st">"api/csiauth/v2/me/"</span>,</span>
+<span>  endpoint <span class="op">=</span> <span class="st">"api/csiauth/me/"</span>,</span>
 <span>  sandbox  <span class="op">=</span> <span class="cn">FALSE</span>            <span class="co"># /me is not emulated; it needs the real API</span></span>
 <span><span class="op">)</span></span></code></pre></div>
 <blockquote>
-<p><strong>Sandbox note:</strong> <code>/api/csiauth/v2/me/</code> is
+<p><strong>Sandbox note:</strong> <code>/api/csiauth/me/</code> is
 <strong>not</strong> emulated by the sandbox, so a console
-<code>make_request("api/csiauth/v2/me/")</code> in the default sandbox
-mode raises a 501. Pass <code>sandbox = FALSE</code> to reach the real
+<code>make_request("api/csiauth/me/")</code> in the default sandbox mode
+raises a 501. Pass <code>sandbox = FALSE</code> to reach the real
 endpoint. Inside a wrapped Shiny app, <code>/me</code> is loaded for you
 by the login simulation (see the <a href="sandbox.html">Sandbox Mode</a>
 article) — you don’t call it directly.</p>
@@ -161,11 +161,11 @@ for a Shiny <code>selectInput()</code>:</p>
 <h5 id="doing-this-with-make_request">Doing this with <code>make_request()</code><a class="anchor" aria-label="anchor" href="#doing-this-with-make_request"></a>
 </h5>
 <p><code><a href="../reference/fetch_org_options.html">fetch_org_options()</a></code> is a thin wrapper over a
-<code>GET</code> to the <code>api/registration/v2/organization/</code>
+<code>GET</code> to the <code>api/registration/organization/</code>
 endpoint. You can make the same call directly:</p>
 <div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">resp</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/make_request.html">make_request</a></span><span class="op">(</span></span>
-<span>  endpoint <span class="op">=</span> <span class="st">"api/registration/v2/organization/"</span>,</span>
+<span>  endpoint <span class="op">=</span> <span class="st">"api/registration/organization/"</span>,</span>
 <span>  query    <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>limit <span class="op">=</span> <span class="fl">1000</span><span class="op">)</span>,</span>
 <span>  sandbox  <span class="op">=</span> <span class="cn">FALSE</span>            <span class="co"># registration is NOT emulated in sandbox</span></span>
 <span><span class="op">)</span></span>
@@ -173,8 +173,8 @@ endpoint. You can make the same call directly:</p>
 <blockquote>
 <p><strong>Sandbox note:</strong> unlike the warehouse examples further
 down, the registration endpoints have <strong>no sandbox
-emulation</strong>. <code>make_request("api/registration/v2/...")</code>
-in the default sandbox mode raises a 501 — you must pass
+emulation</strong>. <code>make_request("api/registration/...")</code> in
+the default sandbox mode raises a 501 — you must pass
 <code>sandbox = FALSE</code>. In sandbox, reach for
 <code><a href="../reference/fetch_org_options.html">fetch_org_options()</a></code> instead: it reads the local dummy
 registry directly (see the <a href="sandbox.html">Sandbox Mode</a>
@@ -214,13 +214,13 @@ into a data frame for display or matching:</p>
 <div class="section level5">
 <h5 id="doing-this-with-make_request-1">Doing this with <code>make_request()</code><a class="anchor" aria-label="anchor" href="#doing-this-with-make_request-1"></a>
 </h5>
-<p>Both helpers wrap the <code>api/registration/v2/profile/</code>
+<p>Both helpers wrap the <code>api/registration/profile/</code>
 endpoint. <code><a href="../reference/fetch_profiles.html">fetch_profiles()</a></code> paginates and returns one flat
 list; <code>make_request(paginate = TRUE)</code> returns a <strong>list
 of pages</strong>, so flatten the <code>results</code> yourself:</p>
 <div class="sourceCode" id="cb8"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">pages</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/make_request.html">make_request</a></span><span class="op">(</span></span>
-<span>  endpoint <span class="op">=</span> <span class="st">"api/registration/v2/profile/"</span>,</span>
+<span>  endpoint <span class="op">=</span> <span class="st">"api/registration/profile/"</span>,</span>
 <span>  query    <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>sport_org_id <span class="op">=</span> <span class="fl">42L</span><span class="op">)</span>,   <span class="co"># omit to fetch all</span></span>
 <span>  paginate <span class="op">=</span> <span class="cn">TRUE</span>,</span>
 <span>  sandbox  <span class="op">=</span> <span class="cn">FALSE</span>                        <span class="co"># registration is NOT emulated in sandbox</span></span>
@@ -230,7 +230,7 @@ of pages</strong>, so flatten the <code>results</code> yourself:</p>
 direct equivalent of <code><a href="../reference/fetch_profile.html">fetch_profile()</a></code>:</p>
 <div class="sourceCode" id="cb9"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">profile</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/make_request.html">make_request</a></span><span class="op">(</span></span>
-<span>  endpoint <span class="op">=</span> <span class="st">"api/registration/v2/profile/123"</span>,</span>
+<span>  endpoint <span class="op">=</span> <span class="st">"api/registration/profile/123"</span>,</span>
 <span>  sandbox  <span class="op">=</span> <span class="cn">FALSE</span></span>
 <span><span class="op">)</span></span></code></pre></div>
 <blockquote>
@@ -247,7 +247,7 @@ registry directly.</p>
 <h3 id="data-warehouse-ingestion">Data Warehouse Ingestion<a class="anchor" aria-label="anchor" href="#data-warehouse-ingestion"></a>
 </h3>
 <p>To ingest data records into the warehouse, we make a POST request to
-the <code>/api/warehouse/v2/ingestion/primary/</code> endpoint. Users
+the <code>/api/warehouse/ingestion/primary/</code> endpoint. Users
 supply the <code>source</code> (uuid) of the target <em>data
 source</em>, a list of <code>records</code> to be ingested, and
 (optionally) the <code>subject_field</code> by which each record can be
@@ -312,13 +312,13 @@ following records:</p>
 <span><span class="op">)</span></span></code></pre></div>
 <p>To retrieve the JSON schema definition from the data warehouse, we
 can make a request to the
-<code>/api/warehouse/v2/data-sources/{uuid}/</code> endpoint, where
+<code>/api/warehouse/data-sources/{uuid}/</code> endpoint, where
 <code>uuid</code> is the uuid of the target data source. The schema
 definition is located in the <code>head_primary_definition$schema</code>
 field of the response.</p>
 <div class="sourceCode" id="cb12"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">data_source</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/make_request.html">make_request</a></span><span class="op">(</span></span>
-<span>  endpoint <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/paste.html" class="external-link">paste0</a></span><span class="op">(</span><span class="st">"api/warehouse/v2/data-sources/"</span>, <span class="fu"><a href="https://rdrr.io/r/base/Sys.getenv.html" class="external-link">Sys.getenv</a></span><span class="op">(</span><span class="st">"SOURCE_UUID"</span><span class="op">)</span><span class="op">)</span></span>
+<span>  endpoint <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/paste.html" class="external-link">paste0</a></span><span class="op">(</span><span class="st">"api/warehouse/data-sources/"</span>, <span class="fu"><a href="https://rdrr.io/r/base/Sys.getenv.html" class="external-link">Sys.getenv</a></span><span class="op">(</span><span class="st">"SOURCE_UUID"</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="op">)</span></span>
 <span></span>
 <span><span class="va">schema</span> <span class="op">&lt;-</span> <span class="va">data_source</span><span class="op">$</span><span class="va">head_primary_definition</span><span class="op">$</span><span class="va">schema</span></span></code></pre></div>
@@ -344,7 +344,7 @@ strings.</p>
 warehouse:</p>
 <div class="sourceCode" id="cb14"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">result</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/make_request.html">make_request</a></span><span class="op">(</span></span>
-<span>  endpoint <span class="op">=</span> <span class="st">"api/warehouse/v2/ingestion/primary/"</span>,</span>
+<span>  endpoint <span class="op">=</span> <span class="st">"api/warehouse/ingestion/primary/"</span>,</span>
 <span>  method <span class="op">=</span> <span class="st">"POST"</span>,</span>
 <span>  body <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span></span>
 <span>    source <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Sys.getenv.html" class="external-link">Sys.getenv</a></span><span class="op">(</span><span class="st">"SOURCE_UUID"</span><span class="op">)</span>,</span>
@@ -358,14 +358,14 @@ warehouse:</p>
 <h3 id="data-record-retrieval">Data Record Retrieval<a class="anchor" aria-label="anchor" href="#data-record-retrieval"></a>
 </h3>
 <p>To retrieve data records from the warehouse, we make an API request
-to the <code>/api/warehouse/v2/data-records/</code> endpoint. The only
+to the <code>/api/warehouse/data-records/</code> endpoint. The only
 required parameter is the <code>source_uuid</code> of the requested
 table, but there are several optional parameters for additional
 filtering. Note that we can set the <code>paginate = TRUE</code> to
 retrieve all records matching the query parameters.</p>
 <div class="sourceCode" id="cb15"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">records</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/make_request.html">make_request</a></span><span class="op">(</span></span>
-<span>    endpoint <span class="op">=</span> <span class="st">"api/warehouse/v2/data-records"</span>,</span>
+<span>    endpoint <span class="op">=</span> <span class="st">"api/warehouse/data-records"</span>,</span>
 <span>    query <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>source_uuid <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/Sys.getenv.html" class="external-link">Sys.getenv</a></span><span class="op">(</span><span class="st">"SOURCE_UUID"</span><span class="op">)</span><span class="op">)</span>,</span>
 <span>    paginate <span class="op">=</span> <span class="cn">TRUE</span></span>
 <span>    <span class="op">)</span></span></code></pre></div>
@@ -398,19 +398,19 @@ Calls it does not emulate raise a <strong>501</strong> unless you pass
 </tr></thead>
 <tbody>
 <tr class="odd">
-<td><code>api/csiauth/v2/me/</code></td>
+<td><code>api/csiauth/me/</code></td>
 <td>✗ 501</td>
 <td>✓</td>
 <td>login simulation (Shiny)</td>
 </tr>
 <tr class="even">
-<td><code>api/registration/v2/organization/</code></td>
+<td><code>api/registration/organization/</code></td>
 <td>✗ 501</td>
 <td>✓</td>
 <td><code><a href="../reference/fetch_org_options.html">fetch_org_options()</a></code></td>
 </tr>
 <tr class="odd">
-<td><code>api/registration/v2/profile/</code></td>
+<td><code>api/registration/profile/</code></td>
 <td>✗ 501</td>
 <td>✓</td>
 <td>
@@ -418,19 +418,19 @@ Calls it does not emulate raise a <strong>501</strong> unless you pass
 </td>
 </tr>
 <tr class="even">
-<td><code>api/warehouse/v2/data-sources/{uuid}</code></td>
+<td><code>api/warehouse/data-sources/{uuid}</code></td>
 <td>✓ emulated</td>
 <td>✓</td>
 <td>—</td>
 </tr>
 <tr class="odd">
-<td><code>api/warehouse/v2/ingestion/primary/</code></td>
+<td><code>api/warehouse/ingestion/primary/</code></td>
 <td>✓ emulated</td>
 <td>✓</td>
 <td>—</td>
 </tr>
 <tr class="even">
-<td><code>api/warehouse/v2/data-records</code></td>
+<td><code>api/warehouse/data-records</code></td>
 <td>✓ emulated</td>
 <td>✓</td>
 <td>—</td>

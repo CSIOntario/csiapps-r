@@ -276,10 +276,11 @@ The sandbox emulates three warehouse endpoints through the ordinary
 interface, validating records against a registered JSON schema and
 storing accepted payloads locally:
 
-- `GET api/warehouse/data-sources/{uuid}` — returns a registered schema.
-- `POST api/warehouse/ingestion/primary/` — validates and stores
+- `GET api/warehouse/v2/data-sources/{uuid}` — returns a registered
+  schema.
+- `POST api/warehouse/v2/ingestion/primary/` — validates and stores
   records.
-- `GET api/warehouse/data-records` — returns previously ingested
+- `GET api/warehouse/v2/data-records` — returns previously ingested
   records.
 
 ### 1. Register a data source (schema)
@@ -326,7 +327,7 @@ exactly like the real API:
 ``` r
 
 data_source <- make_request(
-  endpoint = paste0("api/warehouse/data-sources/", Sys.getenv("SOURCE_UUID"))
+  endpoint = paste0("api/warehouse/v2/data-sources/", Sys.getenv("SOURCE_UUID"))
 )
 schema <- data_source$head_primary_definition$schema
 ```
@@ -366,7 +367,7 @@ your production app uses), the `records`, and optionally the
 ``` r
 
 result <- make_request(
-  endpoint = "api/warehouse/ingestion/primary/",
+  endpoint = "api/warehouse/v2/ingestion/primary/",
   method   = "POST",
   body = list(
     source        = Sys.getenv("SOURCE_UUID"),
@@ -385,7 +386,7 @@ failure handling you would in production:
 # Missing the required `id` field -> rejected before anything is stored
 bad <- list(list(firstName = "No", lastName = "Id"))
 make_request(
-  endpoint = "api/warehouse/ingestion/primary/",
+  endpoint = "api/warehouse/v2/ingestion/primary/",
   method   = "POST",
   body     = list(source = Sys.getenv("SOURCE_UUID"), records = bad, subject_field = "id")
 )
@@ -402,7 +403,7 @@ paginated shape).
 ``` r
 
 records <- make_request(
-  endpoint = "api/warehouse/data-records",
+  endpoint = "api/warehouse/v2/data-records",
   query    = list(source_uuid = Sys.getenv("SOURCE_UUID")),
   paginate = TRUE
 )
@@ -477,7 +478,7 @@ register_sandbox_schema(Sys.getenv("SOURCE_UUID"), '{
 }')
 
 make_request(
-  endpoint = "api/warehouse/ingestion/primary/",
+  endpoint = "api/warehouse/v2/ingestion/primary/",
   method   = "POST",
   body = list(
     source        = Sys.getenv("SOURCE_UUID"),
@@ -491,7 +492,7 @@ make_request(
 
 # 6. Pull the records back; subjects resolve to the registered athletes
 make_request(
-  endpoint = "api/warehouse/data-records",
+  endpoint = "api/warehouse/v2/data-records",
   query    = list(source_uuid = Sys.getenv("SOURCE_UUID")),
   paginate = TRUE
 )
@@ -621,7 +622,7 @@ records <- lapply(seq_len(nrow(raw)), function(i) list(
 ))
 
 make_request(
-  endpoint = "api/warehouse/ingestion/primary/",
+  endpoint = "api/warehouse/v2/ingestion/primary/",
   method   = "POST",
   body = list(
     source        = Sys.getenv("AMS_MAPPING_UUID"),

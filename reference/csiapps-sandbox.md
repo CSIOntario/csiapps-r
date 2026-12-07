@@ -15,23 +15,24 @@ API. It is disabled for deployment with
 Because the production and sandbox workflows use the same calls, no code
 changes are needed when moving from development to deployment.
 
-The sandbox emulates three endpoints:
+The sandbox emulates three v2 endpoints (unversioned warehouse paths are
+also accepted for compatibility):
 
-- `GET api/warehouse/data-sources/{uuid}` – returns the schema
+- `GET api/warehouse/v2/data-sources/{uuid}` – returns the schema
   previously registered with
   [`register_sandbox_schema()`](https://csiontario.github.io/csiapps-r/reference/register_sandbox_schema.md),
   nested under `head_primary_definition$schema` exactly like the real
   API.
 
-- `POST api/warehouse/ingestion/primary/` – validates `body$records`
+- `POST api/warehouse/v2/ingestion/primary/` – validates `body$records`
   against the registered schema for `body$source` (using `jsonvalidate`)
   and, on success, stores them in memory and writes the JSON payload to
   a per-source folder on disk for inspection (see
   [`browse_sandbox()`](https://csiontario.github.io/csiapps-r/reference/browse_sandbox.md)).
 
-- `GET api/warehouse/data-records` – returns previously ingested records
-  for `query$source_uuid`, each wrapped in the same envelope (`data`,
-  `subject`, `created_at`, ...) the real API returns.
+- `GET api/warehouse/v2/data-records` – returns previously ingested
+  records for `query$source_uuid`, each wrapped in the same envelope
+  (`data`, `subject`, `created_at`, ...) the real API returns.
 
 Any other endpoint raises an error. Sandbox state lasts for the R
 session; use

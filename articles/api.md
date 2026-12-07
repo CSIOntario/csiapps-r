@@ -43,12 +43,12 @@ using `csiapps`.
 
 ### Authorization Status
 
-The most basic endpoint is the `/api/csiauth/me/` endpoint, which can be
-used to check the status of the user making the request. This endpoint
-requires authentication, so if the request is successful, it indicates
-that your access token is valid and has the necessary permissions to
-access the REST API. You may need to specify your institute before
-authenticating.
+The most basic endpoint is the `/api/csiauth/v2/me/` endpoint, which can
+be used to check the status of the user making the request. This
+endpoint requires authentication, so if the request is successful, it
+indicates that your access token is valid and has the necessary
+permissions to access the REST API. You may need to specify your
+institute before authenticating.
 
 ``` r
 
@@ -56,16 +56,16 @@ authenticating.
 set_institute("csiontario") # also "csiatlantic"; "csipacific" is the default
 
 result <- make_request(
-  endpoint = "api/csiauth/me/",
+  endpoint = "api/csiauth/v2/me/",
   sandbox  = FALSE            # /me is not emulated; it needs the real API
 )
 ```
 
-> **Sandbox note:** `/api/csiauth/me/` is **not** emulated by the
-> sandbox, so a console `make_request("api/csiauth/me/")` in the default
-> sandbox mode raises a 501. Pass `sandbox = FALSE` to reach the real
-> endpoint. Inside a wrapped Shiny app, `/me` is loaded for you by the
-> login simulation (see the [Sandbox
+> **Sandbox note:** `/api/csiauth/v2/me/` is **not** emulated by the
+> sandbox, so a console `make_request("api/csiauth/v2/me/")` in the
+> default sandbox mode raises a 501. Pass `sandbox = FALSE` to reach the
+> real endpoint. Inside a wrapped Shiny app, `/me` is loaded for you by
+> the login simulation (see the [Sandbox
 > Mode](https://csiontario.github.io/csiapps-r/articles/sandbox.md)
 > article) — you don’t call it directly.
 
@@ -99,13 +99,14 @@ orgs <- fetch_org_options(sandbox = FALSE)
 ##### Doing this with `make_request()`
 
 [`fetch_org_options()`](https://csiontario.github.io/csiapps-r/reference/fetch_org_options.md)
-is a thin wrapper over a `GET` to the `api/registration/organization/`
-endpoint. You can make the same call directly:
+is a thin wrapper over a `GET` to the
+`api/registration/v2/organization/` endpoint. You can make the same call
+directly:
 
 ``` r
 
 resp <- make_request(
-  endpoint = "api/registration/organization/",
+  endpoint = "api/registration/v2/organization/",
   query    = list(limit = 1000),
   sandbox  = FALSE            # registration is NOT emulated in sandbox
 )
@@ -164,7 +165,7 @@ profile$person$first_name
 
 ##### Doing this with `make_request()`
 
-Both helpers wrap the `api/registration/profile/` endpoint.
+Both helpers wrap the `api/registration/v2/profile/` endpoint.
 [`fetch_profiles()`](https://csiontario.github.io/csiapps-r/reference/fetch_profiles.md)
 paginates and returns one flat list; `make_request(paginate = TRUE)`
 returns a **list of pages**, so flatten the `results` yourself:
@@ -172,7 +173,7 @@ returns a **list of pages**, so flatten the `results` yourself:
 ``` r
 
 pages <- make_request(
-  endpoint = "api/registration/profile/",
+  endpoint = "api/registration/v2/profile/",
   query    = list(sport_org_id = 42L),   # omit to fetch all
   paginate = TRUE,
   sandbox  = FALSE                        # registration is NOT emulated in sandbox
@@ -187,7 +188,7 @@ equivalent of
 ``` r
 
 profile <- make_request(
-  endpoint = "api/registration/profile/123",
+  endpoint = "api/registration/v2/profile/123",
   sandbox  = FALSE
 )
 ```
@@ -202,10 +203,10 @@ profile <- make_request(
 ### Data Warehouse Ingestion
 
 To ingest data records into the warehouse, we make a POST request to the
-`/api/warehouse/ingestion/primary/` endpoint. Users supply the `source`
-(uuid) of the target *data source*, a list of `records` to be ingested,
-and (optionally) the `subject_field` by which each record can be
-uniquely assigned to a user. The records must comply with the schema
+`/api/warehouse/v2/ingestion/primary/` endpoint. Users supply the
+`source` (uuid) of the target *data source*, a list of `records` to be
+ingested, and (optionally) the `subject_field` by which each record can
+be uniquely assigned to a user. The records must comply with the schema
 defined for the target data source.
 
 > **Note:** The `source` uuid is provisioned by the CSIAPPS team when
@@ -274,7 +275,7 @@ records <- list(
 ```
 
 To retrieve the JSON schema definition from the data warehouse, we can
-make a request to the `/api/warehouse/data-sources/{uuid}/` endpoint,
+make a request to the `/api/warehouse/v2/data-sources/{uuid}/` endpoint,
 where `uuid` is the uuid of the target data source. The schema
 definition is located in the `head_primary_definition$schema` field of
 the response.
@@ -282,7 +283,7 @@ the response.
 ``` r
 
 data_source <- make_request(
-  endpoint = paste0("api/warehouse/data-sources/", Sys.getenv("SOURCE_UUID"))
+  endpoint = paste0("api/warehouse/v2/data-sources/", Sys.getenv("SOURCE_UUID"))
 )
 
 schema <- data_source$head_primary_definition$schema
@@ -313,7 +314,7 @@ warehouse:
 ``` r
 
 result <- make_request(
-  endpoint = "api/warehouse/ingestion/primary/",
+  endpoint = "api/warehouse/v2/ingestion/primary/",
   method = "POST",
   body = list(
     source = Sys.getenv("SOURCE_UUID"),
@@ -326,15 +327,16 @@ result <- make_request(
 ### Data Record Retrieval
 
 To retrieve data records from the warehouse, we make an API request to
-the `/api/warehouse/data-records/` endpoint. The only required parameter
-is the `source_uuid` of the requested table, but there are several
-optional parameters for additional filtering. Note that we can set the
-`paginate = TRUE` to retrieve all records matching the query parameters.
+the `/api/warehouse/v2/data-records/` endpoint. The only required
+parameter is the `source_uuid` of the requested table, but there are
+several optional parameters for additional filtering. Note that we can
+set the `paginate = TRUE` to retrieve all records matching the query
+parameters.
 
 ``` r
 
 records <- make_request(
-    endpoint = "api/warehouse/data-records",
+    endpoint = "api/warehouse/v2/data-records",
     query = list(source_uuid = Sys.getenv("SOURCE_UUID")),
     paginate = TRUE
     )
@@ -355,12 +357,12 @@ emulate raise a **501** unless you pass `sandbox = FALSE`:
 
 | Endpoint (`make_request`) | Default sandbox | `sandbox = FALSE` | Sandbox alternative |
 |----|----|----|----|
-| `api/csiauth/me/` | ✗ 501 | ✓ | login simulation (Shiny) |
-| `api/registration/organization/` | ✗ 501 | ✓ | [`fetch_org_options()`](https://csiontario.github.io/csiapps-r/reference/fetch_org_options.md) |
-| `api/registration/profile/` | ✗ 501 | ✓ | [`fetch_profiles()`](https://csiontario.github.io/csiapps-r/reference/fetch_profiles.md) / [`fetch_profile()`](https://csiontario.github.io/csiapps-r/reference/fetch_profile.md) |
-| `api/warehouse/data-sources/{uuid}` | ✓ emulated | ✓ | — |
-| `api/warehouse/ingestion/primary/` | ✓ emulated | ✓ | — |
-| `api/warehouse/data-records` | ✓ emulated | ✓ | — |
+| `api/csiauth/v2/me/` | ✗ 501 | ✓ | login simulation (Shiny) |
+| `api/registration/v2/organization/` | ✗ 501 | ✓ | [`fetch_org_options()`](https://csiontario.github.io/csiapps-r/reference/fetch_org_options.md) |
+| `api/registration/v2/profile/` | ✗ 501 | ✓ | [`fetch_profiles()`](https://csiontario.github.io/csiapps-r/reference/fetch_profiles.md) / [`fetch_profile()`](https://csiontario.github.io/csiapps-r/reference/fetch_profile.md) |
+| `api/warehouse/v2/data-sources/{uuid}` | ✓ emulated | ✓ | — |
+| `api/warehouse/v2/ingestion/primary/` | ✓ emulated | ✓ | — |
+| `api/warehouse/v2/data-records` | ✓ emulated | ✓ | — |
 
 In short: the **warehouse**
 [`make_request()`](https://csiontario.github.io/csiapps-r/reference/make_request.md)

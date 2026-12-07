@@ -9,15 +9,16 @@ options(csiapps.sandbox = FALSE) (or by setting CSIAPPS_ENV=production),
 and can be overridden per call with the sandbox argument of
 make_request(). Because the production and sandbox workflows use the same
 calls, no code changes are needed when moving from development to deployment.
-The sandbox emulates three endpoints:
-GET api/warehouse/data-sources/{uuid} – returns the schema previously
+The sandbox emulates three v2 endpoints (unversioned warehouse paths are
+also accepted for compatibility):
+GET api/warehouse/v2/data-sources/{uuid} – returns the schema previously
 registered with register_sandbox_schema(), nested under
 head_primary_definition$schema exactly like the real API.
-POST api/warehouse/ingestion/primary/ – validates body$records
+POST api/warehouse/v2/ingestion/primary/ – validates body$records
 against the registered schema for body$source (using jsonvalidate)
 and, on success, stores them in memory and writes the JSON payload to a
 per-source folder on disk for inspection (see browse_sandbox()).
-GET api/warehouse/data-records – returns previously ingested records
+GET api/warehouse/v2/data-records – returns previously ingested records
 for query$source_uuid, each wrapped in the same envelope
 (data, subject, created_at, ...) the real API returns.
 
@@ -33,15 +34,16 @@ options(csiapps.sandbox = FALSE) (or by setting CSIAPPS_ENV=production),
 and can be overridden per call with the sandbox argument of
 make_request(). Because the production and sandbox workflows use the same
 calls, no code changes are needed when moving from development to deployment.
-The sandbox emulates three endpoints:
-GET api/warehouse/data-sources/{uuid} – returns the schema previously
+The sandbox emulates three v2 endpoints (unversioned warehouse paths are
+also accepted for compatibility):
+GET api/warehouse/v2/data-sources/{uuid} – returns the schema previously
 registered with register_sandbox_schema(), nested under
 head_primary_definition$schema exactly like the real API.
-POST api/warehouse/ingestion/primary/ – validates body$records
+POST api/warehouse/v2/ingestion/primary/ – validates body$records
 against the registered schema for body$source (using jsonvalidate)
 and, on success, stores them in memory and writes the JSON payload to a
 per-source folder on disk for inspection (see browse_sandbox()).
-GET api/warehouse/data-records – returns previously ingested records
+GET api/warehouse/v2/data-records – returns previously ingested records
 for query$source_uuid, each wrapped in the same envelope
 (data, subject, created_at, ...) the real API returns.
 
@@ -55,7 +57,7 @@ use clear_sandbox() to reset it between tests."><meta property="og:image" conten
 
     <a class="navbar-brand me-2" href="../index.html">csiapps</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.2.1</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.3.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -98,14 +100,15 @@ the REST API. It is disabled for deployment with
 and can be overridden per call with the <code>sandbox</code> argument of
 <code><a href="make_request.html">make_request()</a></code>. Because the production and sandbox workflows use the same
 calls, no code changes are needed when moving from development to deployment.</p>
-<p>The sandbox emulates three endpoints:</p><ul><li><p><code>GET api/warehouse/data-sources/{uuid}</code> – returns the schema previously
+<p>The sandbox emulates three v2 endpoints (unversioned warehouse paths are
+also accepted for compatibility):</p><ul><li><p><code>GET api/warehouse/v2/data-sources/{uuid}</code> – returns the schema previously
 registered with <code><a href="register_sandbox_schema.html">register_sandbox_schema()</a></code>, nested under
 <code>head_primary_definition$schema</code> exactly like the real API.</p></li>
-<li><p><code>POST api/warehouse/ingestion/primary/</code> – validates <code>body$records</code>
+<li><p><code>POST api/warehouse/v2/ingestion/primary/</code> – validates <code>body$records</code>
 against the registered schema for <code>body$source</code> (using <code>jsonvalidate</code>)
 and, on success, stores them in memory and writes the JSON payload to a
 per-source folder on disk for inspection (see <code><a href="browse_sandbox.html">browse_sandbox()</a></code>).</p></li>
-<li><p><code>GET api/warehouse/data-records</code> – returns previously ingested records
+<li><p><code>GET api/warehouse/v2/data-records</code> – returns previously ingested records
 for <code>query$source_uuid</code>, each wrapped in the same envelope
 (<code>data</code>, <code>subject</code>, <code>created_at</code>, ...) the real API returns.</p></li>
 </ul><p>Any other endpoint raises an error. Sandbox state lasts for the R session;

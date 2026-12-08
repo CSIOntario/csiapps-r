@@ -18,6 +18,7 @@ test_that("a browser session never falls back to a process access token", {
 })
 
 test_that("repeated subjects and count-only pagination preserve server caps", {
+  withr::local_envvar(CSIAPPS_INSTITUTE = "csipacific")
   urls <- character()
   httr2::local_mocked_responses(function(req) {
     urls <<- c(urls, req$url)
@@ -34,6 +35,7 @@ test_that("repeated subjects and count-only pagination preserve server caps", {
 })
 
 test_that("next links still work and page caps cannot silently truncate records", {
+  withr::local_envvar(CSIAPPS_INSTITUTE = "csipacific")
   urls <- character()
   httr2::local_mocked_responses(function(req) {
     urls <<- c(urls, req$url)
@@ -46,6 +48,7 @@ test_that("next links still work and page caps cannot silently truncate records"
 })
 
 test_that("writes can explicitly disable retries and empty success bodies parse cleanly", {
+  withr::local_envvar(CSIAPPS_INSTITUTE = "csipacific")
   calls <- 0L
   httr2::local_mocked_responses(function(req) {
     calls <<- calls + 1L
@@ -59,6 +62,7 @@ test_that("writes can explicitly disable retries and empty success bodies parse 
 })
 
 test_that("public PKCE clients send client_id without Basic credentials", {
+  withr::local_envvar(CSIAPPS_INSTITUTE = "csipacific")
   withr::local_envvar(CSIAPPS_CLIENT_ID = "public-client", CSIAPPS_CLIENT_SECRET = NA,
                      CSIAPPS_REDIRECT_URI = "http://127.0.0.1:6059/")
   seen <- NULL
@@ -70,6 +74,7 @@ test_that("public PKCE clients send client_id without Basic credentials", {
 })
 
 test_that("401 responses clear only the rejected session token", {
+  withr::local_envvar(CSIAPPS_INSTITUTE = "csipacific")
   withr::local_envvar(CSIAPPS_ACCESS_TOKEN = "console-only")
   a <- shiny::MockShinySession$new(); b <- shiny::MockShinySession$new()
   withr::defer({a$close(); b$close()})
@@ -81,6 +86,7 @@ test_that("401 responses clear only the rejected session token", {
 })
 
 test_that("the real wrapper authenticates, clears callback parameters and stays signed out", {
+  withr::local_envvar(CSIAPPS_INSTITUTE = "csipacific")
   withr::local_envvar(CSIAPPS_CLIENT_ID = "fake-client", CSIAPPS_CLIENT_SECRET = NA,
                      CSIAPPS_REDIRECT_URI = "http://127.0.0.1:6059/", CSIAPPS_ACCESS_TOKEN = NA)
   local_mocked_bindings(exchange_code_for_token = function(...) list(access_token = "wrapper-token"))
@@ -97,6 +103,7 @@ test_that("the real wrapper authenticates, clears callback parameters and stays 
 })
 
 test_that("token exchange failures remain reviewable instead of crashing the session", {
+  withr::local_envvar(CSIAPPS_INSTITUTE = "csipacific")
   withr::local_envvar(CSIAPPS_CLIENT_ID = "fake-client", CSIAPPS_CLIENT_SECRET = NA,
                      CSIAPPS_REDIRECT_URI = "http://127.0.0.1:6059/", CSIAPPS_ACCESS_TOKEN = NA)
   local_mocked_bindings(exchange_code_for_token = function(...) stop("Fictional token endpoint failure"))
@@ -109,6 +116,7 @@ test_that("token exchange failures remain reviewable instead of crashing the ses
 })
 
 test_that("profile helpers share session invalidation on rejected credentials", {
+  withr::local_envvar(CSIAPPS_INSTITUTE = "csipacific")
   session <- shiny::MockShinySession$new(); withr::defer(session$close())
   .set_session_token(session, "expired")
   httr2::local_mocked_responses(function(req) compat_response(list(detail = "Expired"), 401L))
@@ -117,6 +125,7 @@ test_that("profile helpers share session invalidation on rejected credentials", 
 })
 
 test_that("null next links still respect the total count and incomplete pagination fails loudly", {
+  withr::local_envvar(CSIAPPS_INSTITUTE = "csipacific")
   calls <- 0L
   httr2::local_mocked_responses(function(req) {
     calls <<- calls + 1L

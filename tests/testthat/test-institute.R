@@ -16,23 +16,31 @@ test_that("the deployment institute determines URLs and branding", {
   }
 })
 
-test_that("empty and absent settings preserve the legacy selection", {
+test_that("the environment or a setter must supply a valid institute", {
   original <- package_state$INSTITUTE
   withr::defer(package_state$INSTITUTE <- original)
+  package_state$INSTITUTE <- NULL
   withr::local_envvar(CSIAPPS_INSTITUTE = NA)
-  set_institute()
-  expect_identical(.get_institute(), "csipacific")
-  set_institute("csiontario")
-  expect_identical(.get_institute(), "csiontario")
-  withr::local_envvar(CSIAPPS_INSTITUTE = "")
-  expect_identical(.get_institute(), "csiontario")
+  expect_error(SITE_URL(), "Set CSIAPPS_INSTITUTE")
+  expect_error(check_secrets(sandbox = TRUE), "Set CSIAPPS_INSTITUTE")
+
+  for (value in c("", " ", "CSIAtlantic", "csiatlantic ", "unknown")) {
+    withr::with_envvar(c(CSIAPPS_INSTITUTE = value), {
+      expect_error(SITE_URL(), "Set CSIAPPS_INSTITUTE")
+    })
+  }
+  withr::local_envvar(CSIAPPS_INSTITUTE = "csiontario")
+  expect_identical(SITE_URL(), "https://apps.csiontario.ca")
 })
 
-test_that("invalid settings fail instead of using the legacy selection", {
-  for (value in c(" ", "CSIAtlantic", "csiatlantic ", "unknown")) {
+test_that("empty, absent and invalid settings preserve the legacy selection", {
+  original <- package_state$INSTITUTE
+  withr::defer(package_state$INSTITUTE <- original)
+  set_institute("csiatlantic")
+  for (value in c(NA_character_, "", " ", "CSIAtlantic", "csiatlantic ", "unknown")) {
     withr::with_envvar(c(CSIAPPS_INSTITUTE = value), {
-      expect_error(SITE_URL(), "CSIAPPS_INSTITUTE")
-      expect_error(check_secrets(sandbox = TRUE), "CSIAPPS_INSTITUTE")
+      expect_identical(SITE_URL(), "https://apps.csiatlantic.ca")
+      expect_true(suppressMessages(check_secrets(sandbox = TRUE)))
     })
   }
 })

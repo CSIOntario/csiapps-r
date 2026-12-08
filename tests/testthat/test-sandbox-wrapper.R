@@ -3,13 +3,15 @@
 
 # ---- check_secrets -----------------------------------------------------
 
-test_that("check_secrets never errors in sandbox mode, even with no secrets", {
+test_that("check_secrets accepts a configured institute in sandbox without OAuth secrets", {
+  withr::local_envvar(CSIAPPS_INSTITUTE = "csipacific")
   withr::local_envvar(CSIAPPS_ACCESS_TOKEN = NA, CSIAPPS_REDIRECT_URI = NA)
   expect_true(suppressMessages(check_secrets(sandbox = TRUE)))
   expect_invisible(suppressMessages(check_secrets(sandbox = TRUE)))
 })
 
 test_that("check_secrets reports whether an access token is available", {
+  withr::local_envvar(CSIAPPS_INSTITUTE = "csipacific")
   withr::local_envvar(CSIAPPS_ACCESS_TOKEN = NA)
   expect_message(check_secrets(sandbox = TRUE), "no CSIAPPS_ACCESS_TOKEN")
 
@@ -18,6 +20,7 @@ test_that("check_secrets reports whether an access token is available", {
 })
 
 test_that("check_secrets still validates OAuth secrets when sandbox is off", {
+  withr::local_envvar(CSIAPPS_INSTITUTE = "csipacific")
   withr::local_envvar(CSIAPPS_REDIRECT_URI = NA)
   expect_error(check_secrets(sandbox = FALSE), "Invalid or missing URL")
 })
@@ -25,11 +28,13 @@ test_that("check_secrets still validates OAuth secrets when sandbox is off", {
 # ---- ui_wrapper --------------------------------------------------------
 
 test_that("ui_wrapper shows a sandbox banner only in sandbox mode", {
+  withr::local_envvar(CSIAPPS_INSTITUTE = "csipacific")
   expect_match(as.character(ui_wrapper(sandbox = TRUE)), "Sandbox mode")
   expect_false(grepl("Sandbox mode", as.character(ui_wrapper(sandbox = FALSE))))
 })
 
 test_that("ui_wrapper injects locked, theme-independent chrome styles", {
+  withr::local_envvar(CSIAPPS_INSTITUTE = "csipacific")
   # `tags$head` content is hoisted by htmltools; render it the way Shiny does so
   # the injected <style> materialises (as.character() on the tagList drops head).
   rendered <- htmltools::renderTags(ui_wrapper(shiny::div("app content")))
@@ -81,6 +86,7 @@ test_that("server_wrapper returns a function in both modes", {
 })
 
 test_that("sandbox shows an unauthenticated notice without a token", {
+  withr::local_envvar(CSIAPPS_INSTITUTE = "csipacific")
   withr::local_envvar(CSIAPPS_ACCESS_TOKEN = NA)
   server <- server_wrapper(function(input, output, session) {}, sandbox = TRUE)
 
@@ -97,6 +103,7 @@ test_that("sandbox shows an unauthenticated notice without a token", {
 })
 
 test_that("sandbox seeds the session from an existing access token", {
+  withr::local_envvar(CSIAPPS_INSTITUTE = "csipacific")
   withr::local_envvar(CSIAPPS_ACCESS_TOKEN = "dev-token-abc")
   # Keep the shared consumer offline: skip /me and stub the org lookup
   testthat::local_mocked_bindings(

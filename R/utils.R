@@ -4,18 +4,19 @@ PROFILE_ENDPOINT <- "/api/registration/v2/profile/"
 
 # environment variables
 package_state <- new.env(parent = emptyenv())
-package_state$INSTITUTE <- "csipacific"
 VALID_INSTITUTES <- c("csipacific", "csiontario", "csiatlantic")
 .institute_from_env <- function() {
   institute <- Sys.getenv("CSIAPPS_INSTITUTE")
-  if (!nzchar(institute)) return(NULL)
-  if (!institute %in% VALID_INSTITUTES) {
-    stop("CSIAPPS_INSTITUTE must be one of: ", paste(VALID_INSTITUTES, collapse = ", "), call. = FALSE)
+  if (institute %in% VALID_INSTITUTES) institute else NULL
+}
+
+.get_institute <- function() {
+  institute <- .institute_from_env() %||% package_state$INSTITUTE
+  if (is.null(institute)) {
+    stop("Set CSIAPPS_INSTITUTE to one of: ", paste(VALID_INSTITUTES, collapse = ", "), call. = FALSE)
   }
   institute
 }
-
-.get_institute <- function() .institute_from_env() %||% package_state$INSTITUTE
 
 SITE_URL <- function() paste0("https://apps.", .get_institute(), ".ca")
 CSIAPPS_AUTH_URL <- function() paste0(SITE_URL(), "/o/authorize/")
@@ -26,8 +27,8 @@ CSIAPPS_USERINFO_URL <- function() paste0(SITE_URL(), "/api/csiauth/v2/me/")
 #'
 #' Set `CSIAPPS_INSTITUTE` in the app or script environment before startup.
 #' Accepted values are `csipacific`, `csiontario`, and `csiatlantic`.
-#' The setting selects the API and OAuth host and the app branding. For new
-#' apps without an institute setting, the default is `csipacific`.
+#' The setting selects the API and OAuth host and the app branding.
+#' Set it before running an app or making live API calls.
 #'
 #' @name csiapps-institute
 #' @aliases set_institute

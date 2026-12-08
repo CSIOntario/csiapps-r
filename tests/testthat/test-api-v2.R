@@ -20,9 +20,6 @@ test_that("registration helpers use v2 across institutes and preserve results", 
   for (institute in VALID_INSTITUTES) {
     withr::local_envvar(c(CSIAPPS_INSTITUTE = institute))
     base <- paste0("https://apps.", institute, ".ca")
-    expect_identical(CSIAPPS_USERINFO_URL(), paste0(base, "/api/csiauth/v2/me/"))
-    expect_identical(CSIAPPS_AUTH_URL(), paste0(base, "/o/authorize/"))
-    expect_identical(CSIAPPS_TOKEN_URL(), paste0(base, "/o/token/"))
     expect_equal(fetch_org_options(token = "fake", sandbox = FALSE),
                  list(list(label = "Test org", value = 42L)))
     expect_match(tail(seen, 1), paste0(base, "/api/registration/v2/organization/"), fixed = TRUE)

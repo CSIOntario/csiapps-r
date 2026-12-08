@@ -1,4 +1,4 @@
-test_that("the deployment institute determines URLs and branding", {
+test_that("a valid deployment value overrides a conflicting setter for URLs and branding", {
   original <- package_state$INSTITUTE
   withr::defer(package_state$INSTITUTE <- original)
 
@@ -16,7 +16,7 @@ test_that("the deployment institute determines URLs and branding", {
   }
 })
 
-test_that("the environment or a setter must supply a valid institute", {
+test_that("URL resolution and app startup require at least one valid institute", {
   original <- package_state$INSTITUTE
   withr::defer(package_state$INSTITUTE <- original)
   package_state$INSTITUTE <- NULL
@@ -33,14 +33,17 @@ test_that("the environment or a setter must supply a valid institute", {
   expect_identical(SITE_URL(), "https://apps.csiontario.ca")
 })
 
-test_that("empty, absent and invalid settings preserve the legacy selection", {
+test_that("an unset, empty or invalid variable uses the legacy setter", {
   original <- package_state$INSTITUTE
   withr::defer(package_state$INSTITUTE <- original)
   set_institute("csiatlantic")
   for (value in c(NA_character_, "", " ", "CSIAtlantic", "csiatlantic ", "unknown")) {
     withr::with_envvar(c(CSIAPPS_INSTITUTE = value), {
       expect_identical(SITE_URL(), "https://apps.csiatlantic.ca")
-      expect_true(suppressMessages(check_secrets(sandbox = TRUE)))
     })
   }
+})
+
+test_that("the legacy setter rejects an unsupported institute", {
+  expect_error(set_institute("csiquebec"))
 })

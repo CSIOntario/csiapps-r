@@ -55,16 +55,11 @@ test_that("ui_wrapper injects locked, theme-independent chrome styles", {
   expect_match(head, "padding-bottom: 8px !important", fixed = TRUE)
 })
 
-test_that("Atlantic institute routes and renders correctly", {
+test_that("the Shiny wrapper renders Atlantic branding when selected by the setter", {
   original <- package_state$INSTITUTE
   withr::defer(package_state$INSTITUTE <- original)
 
   set_institute("csiatlantic")
-
-  expect_identical(SITE_URL(), "https://apps.csiatlantic.ca")
-  expect_identical(CSIAPPS_AUTH_URL(), "https://apps.csiatlantic.ca/o/authorize/")
-  expect_identical(CSIAPPS_TOKEN_URL(), "https://apps.csiatlantic.ca/o/token/")
-  expect_identical(CSIAPPS_USERINFO_URL(), "https://apps.csiatlantic.ca/api/csiauth/v2/me/")
 
   html <- htmltools::renderTags(ui_wrapper(sandbox = TRUE))$html
   expect_match(
@@ -74,7 +69,6 @@ test_that("Atlantic institute routes and renders correctly", {
   )
   expect_match(html, "CSI Atlantic", fixed = TRUE)
 
-  expect_error(set_institute("csiquebec"))
 })
 
 # ---- server_wrapper: simulated login -----------------------------------

@@ -7,8 +7,6 @@ v2_response <- function(body) {
 }
 
 test_that("registration helpers use v2 across institutes and preserve results", {
-  original <- package_state$INSTITUTE
-  withr::defer(package_state$INSTITUTE <- original)
   seen <- character()
   httr2::local_mocked_responses(function(req) {
     seen <<- c(seen, req$url)
@@ -20,7 +18,7 @@ test_that("registration helpers use v2 across institutes and preserve results", 
     v2_response(list(count = 1L, results = list(profile)))
   })
   for (institute in VALID_INSTITUTES) {
-    set_institute(institute)
+    withr::local_envvar(c(CSIAPPS_INSTITUTE = institute))
     base <- paste0("https://apps.", institute, ".ca")
     expect_identical(CSIAPPS_USERINFO_URL(), paste0(base, "/api/csiauth/v2/me/"))
     expect_identical(CSIAPPS_AUTH_URL(), paste0(base, "/o/authorize/"))
@@ -37,14 +35,15 @@ test_that("registration helpers use v2 across institutes and preserve results", 
   }
 })
 
-test_that("AMS mapping uses the v2 records route and source UUID filter", {
+test_that("AMS mapping uses the deployment institute and v2 records route", {
+  withr::local_envvar(CSIAPPS_INSTITUTE = "csiatlantic")
   seen <- NULL
   httr2::local_mocked_responses(function(req) {
     seen <<- req$url
     v2_response(list(count = 0L, results = list()))
   })
   expect_equal(nrow(fetch_ams_mapping("test-source", token = "fake", sandbox = FALSE)), 0L)
-  expect_match(seen, "/api/warehouse/v2/data-records", fixed = TRUE)
+  expect_match(seen, "https://apps.csiatlantic.ca/api/warehouse/v2/data-records", fixed = TRUE)
   expect_match(seen, "source_uuid=test-source", fixed = TRUE)
 })
 

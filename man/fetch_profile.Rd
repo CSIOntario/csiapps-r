@@ -30,12 +30,11 @@ Retrieves one profile by its ID.
 }
 \examples{
 \dontrun{
-set_institute("csiontario")
 profile <- fetch_profile(profile_id = 123L, sandbox = FALSE)
 profile$person$first_name
 }
 }
 \seealso{
 \code{\link[=fetch_profiles]{fetch_profiles()}} to retrieve multiple profiles,
-\code{\link[=set_institute]{set_institute()}} to configure the target institute.
+and \link[=csiapps-institute]{CSIAPPS_INSTITUTE} to select the target institute.
 }

@@ -39,7 +39,6 @@ single list regardless of how many pages the API uses.
 }
 \examples{
 \dontrun{
-set_institute("csiontario")
 
 # All profiles your token can see
 profiles <- fetch_profiles(sandbox = FALSE)
@@ -61,5 +60,5 @@ profile_df <- do.call(rbind, lapply(profiles, function(p) {
 \seealso{
 \code{\link[=fetch_profile]{fetch_profile()}} to retrieve a single profile by ID,
 \code{\link[=fetch_org_options]{fetch_org_options()}} to list available organisations,
-\code{\link[=set_institute]{set_institute()}} to configure the target institute.
+and \link[=csiapps-institute]{CSIAPPS_INSTITUTE} to select the target institute.
 }

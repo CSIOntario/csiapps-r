@@ -62,3 +62,37 @@ test_that("shared redirects use the existing browser message channel", {
   expect_identical(.redirect_current(session), "/report/")
   expect_identical(messages$csip_redirect, "/report/")
 })
+
+
+test_that("Quarto applies deployment configuration before authentication", {
+  original <- package_state$INSTITUTE
+  withr::defer(package_state$INSTITUTE <- original)
+  withr::local_envvar(CSIAPPS_INSTITUTE = NA)
+  config_file <- withr::local_tempfile()
+  auth_hosts <- character()
+  sent <- list()
+  testthat::local_mocked_bindings(server_wrapper = function(...) {
+    auth_hosts <<- c(auth_hosts, SITE_URL())
+    function(...) invisible(NULL)
+  })
+  server <- function(input, output, session) {
+    session$sendCustomMessage <- function(type, payload) sent[[type]] <<- payload
+    quarto_setup(config_file = config_file, sandbox = TRUE)
+  }
+  jsonlite::write_json(list(schema_version = 1L, institute = "csiontario"),
+                       config_file, auto_unbox = TRUE)
+  shiny::testServer(server, {})
+  expect_identical(auth_hosts, "https://apps.csiontario.ca")
+  expect_length(sent, 0L)
+
+  withr::local_envvar(CSIAPPS_INSTITUTE = "csiatlantic")
+  expect_error(shiny::testServer(server, {}), "rendered Quarto branding")
+  expect_length(auth_hosts, 1L)
+
+  jsonlite::write_json(list(schema_version = 2L, institute = "csiontario"),
+                       config_file, auto_unbox = TRUE)
+  shiny::testServer(server, session$flushReact())
+  expect_identical(tail(auth_hosts, 1), "https://apps.csiatlantic.ca")
+  expect_identical(sent$csiapps_quarto_brand,
+                   list(name = "CSI Atlantic", logo = INSTITUTE_LOGOS[["csiatlantic"]]))
+})

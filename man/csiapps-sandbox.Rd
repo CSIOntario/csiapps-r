@@ -56,7 +56,7 @@ wrapped-app code runs in both modes; only the \code{csiapps.sandbox} option diff
 \itemize{
 \item \strong{The access token is used only to emulate login.} A wrapped app's \verb{/me}
 identity is fetched from the real API with your token, so set the institute
-with \code{\link[=set_institute]{set_institute()}} to match the institute that issued it or \verb{/me} is
+with \code{CSIAPPS_INSTITUTE} to match the institute that issued it or \verb{/me} is
 rejected. Everything else is dummy: sport organizations and athletes come
 from the local registry (\code{\link[=create_sport_org]{create_sport_org()}}, \code{\link[=create_profile]{create_profile()}}) and
 warehouse reads/writes are emulated in memory. No real client data is read.

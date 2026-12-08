@@ -6,18 +6,39 @@ PROFILE_ENDPOINT <- "/api/registration/v2/profile/"
 package_state <- new.env(parent = emptyenv())
 package_state$INSTITUTE <- "csipacific"
 VALID_INSTITUTES <- c("csipacific", "csiontario", "csiatlantic")
-SITE_URL <- function() paste0("https://apps.", package_state$INSTITUTE, ".ca")
+.institute_from_env <- function() {
+  institute <- Sys.getenv("CSIAPPS_INSTITUTE")
+  if (!nzchar(institute)) return(NULL)
+  if (!institute %in% VALID_INSTITUTES) {
+    stop("CSIAPPS_INSTITUTE must be one of: ", paste(VALID_INSTITUTES, collapse = ", "), call. = FALSE)
+  }
+  institute
+}
+
+.get_institute <- function() .institute_from_env() %||% package_state$INSTITUTE
+
+SITE_URL <- function() paste0("https://apps.", .get_institute(), ".ca")
 CSIAPPS_AUTH_URL <- function() paste0(SITE_URL(), "/o/authorize/")
 CSIAPPS_TOKEN_URL <- function() paste0(SITE_URL(), "/o/token/")
 CSIAPPS_USERINFO_URL <- function() paste0(SITE_URL(), "/api/csiauth/v2/me/")
+
+#' Select the institute for a deployment
+#'
+#' Set `CSIAPPS_INSTITUTE` in the app or script environment before startup.
+#' Accepted values are `csipacific`, `csiontario`, and `csiatlantic`.
+#' The setting selects the API and OAuth host and the app branding. For new
+#' apps without an institute setting, the default is `csipacific`.
+#'
+#' @name csiapps-institute
+#' @aliases set_institute
+NULL
 
 #' Set the target institute for API calls
 #'
 #' @param institute One of "csipacific", "csiontario", or "csiatlantic"
 #'
 #' @export
-#' @examples
-#' set_institute("csiontario")
+#' @noRd
 set_institute <- function(institute = "csipacific") {
   stopifnot(is.character(institute), length(institute) == 1, nzchar(institute),
             institute %in% VALID_INSTITUTES)
@@ -31,11 +52,15 @@ set_institute <- function(institute = "csipacific") {
 #' @param sandbox If TRUE, the OAuth secret checks are skipped (sandbox mode
 #' simulates the login and needs no client credentials); instead the presence of
 #' `CSIAPPS_ACCESS_TOKEN` is reported, since that determines whether real
-#' registration data is available. Never errors in sandbox mode. Defaults to
-#' [is_sandbox_mode()]. See [csiapps-sandbox].
+#' registration data is available. Defaults to [is_sandbox_mode()]. See
+#' [csiapps-sandbox].
+#'
+#' @details Set [CSIAPPS_INSTITUTE][csiapps-institute] to the institute that
+#' issued your credentials. The setting is checked in both modes.
 #'
 #' @export
 check_secrets <- function(verbose = FALSE, sandbox = is_sandbox_mode()) {
+  .get_institute()
 
   if (isTRUE(sandbox)) {
     if (nzchar(Sys.getenv("CSIAPPS_ACCESS_TOKEN"))) {
@@ -122,12 +147,11 @@ flatten_record <- function(rec) {
 #' @return A list of named lists, each with `label` (organisation name) and
 #'   `value` (organisation ID).
 #'
-#' @seealso [fetch_profiles()] to fetch profiles, [set_institute()] to
-#'   configure the target institute.
+#' @seealso [fetch_profiles()] to fetch profiles. Set `CSIAPPS_INSTITUTE`
+#'   in the app environment to select the target institute.
 #' @export
 #' @examples
 #' \dontrun{
-#' set_institute("csiontario")
 #' orgs <- fetch_org_options(sandbox = FALSE)
 #' selectInput("org", "Organisation", choices = orgs)
 #' }
@@ -208,11 +232,10 @@ fetch_org_options <- function(token = NULL, sandbox = is_sandbox_mode()) {
 #'
 #' @seealso [fetch_profile()] to retrieve a single profile by ID,
 #'   [fetch_org_options()] to list available organisations,
-#'   [set_institute()] to configure the target institute.
+#'   and [CSIAPPS_INSTITUTE][csiapps-institute] to select the target institute.
 #' @export
 #' @examples
 #' \dontrun{
-#' set_institute("csiontario")
 #'
 #' # All profiles your token can see
 #' profiles <- fetch_profiles(sandbox = FALSE)
@@ -266,11 +289,10 @@ fetch_profiles <- function(token = NULL, filters = list(), sandbox = is_sandbox_
 #'   [fetch_profiles()].
 #'
 #' @seealso [fetch_profiles()] to retrieve multiple profiles,
-#'   [set_institute()] to configure the target institute.
+#'   and [CSIAPPS_INSTITUTE][csiapps-institute] to select the target institute.
 #' @export
 #' @examples
 #' \dontrun{
-#' set_institute("csiontario")
 #' profile <- fetch_profile(profile_id = 123L, sandbox = FALSE)
 #' profile$person$first_name
 #' }

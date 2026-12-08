@@ -52,7 +52,7 @@
 #' @section Limitations:
 #' * **The access token is used only to emulate login.** A wrapped app's `/me`
 #'   identity is fetched from the real API with your token, so set the institute
-#'   with [set_institute()] to match the institute that issued it or `/me` is
+#'   with `CSIAPPS_INSTITUTE` to match the institute that issued it or `/me` is
 #'   rejected. Everything else is dummy: sport organizations and athletes come
 #'   from the local registry ([create_sport_org()], [create_profile()]) and
 #'   warehouse reads/writes are emulated in memory. No real client data is read.

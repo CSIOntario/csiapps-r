@@ -27,12 +27,11 @@ Returns all organisations accessible to the authenticated user as a list of
 }
 \examples{
 \dontrun{
-set_institute("csiontario")
 orgs <- fetch_org_options(sandbox = FALSE)
 selectInput("org", "Organisation", choices = orgs)
 }
 }
 \seealso{
-\code{\link[=fetch_profiles]{fetch_profiles()}} to fetch profiles, \code{\link[=set_institute]{set_institute()}} to
-configure the target institute.
+\code{\link[=fetch_profiles]{fetch_profiles()}} to fetch profiles. Set \code{CSIAPPS_INSTITUTE}
+in the app environment to select the target institute.
 }

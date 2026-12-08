@@ -21,8 +21,8 @@ reference:
   - server_wrapper
   - token_ready
   - global_wrapper
+  - csiapps-institute
   - check_secrets
-  - set_institute
 - subtitle: Quarto
   desc: |
     Functions for authenticated interactive Quarto documents.

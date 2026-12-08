@@ -9,4 +9,6 @@
 library(testthat)
 library(csiapps)
 
+Sys.unsetenv("CSIAPPS_INSTITUTE")
+
 test_check("csiapps")

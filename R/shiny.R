@@ -49,7 +49,9 @@ ui_wrapper <- function(..., sandbox = is_sandbox_mode()) {
       });
       "
       )),
-      tags$link(rel=" shortcut icon", href="https://csiontario.ca/wp-content/uploads/2022/04/cropped-CSIO-Favicon-192x192.png"),
+      tags$link(rel=" shortcut icon", href = if (.get_institute() == "csiontario") {
+        "https://csiontario.ca/wp-content/uploads/2022/04/cropped-CSIO-Favicon-192x192.png"
+      } else unname(INSTITUTE_LOGOS[.get_institute()])),
       csi_chrome_styles()
     ),
     navbar_ui(),
@@ -91,6 +93,7 @@ server_wrapper <- function(
   ) {
 
   function(input, output, session) {
+    .get_institute()
 
     # Legacy compatibility: older apps gate their reactives on
     # nzchar(Sys.getenv("CSIAPPS_ACCESS_TOKEN")), which this wrapper used to
@@ -406,7 +409,7 @@ navbar_ui <- function() {
         class = "navbar-brand d-flex align-items-center",
         href = "#",
         tags$img(
-          src = unname(INSTITUTE_LOGOS[package_state$INSTITUTE]),
+          src = unname(INSTITUTE_LOGOS[.get_institute()]),
           height = "48px",
           style = "margin-right: 8px;"
         )
@@ -422,7 +425,7 @@ footer_ui <- function() {
     tags$div(
       class = "d-flex flex-wrap justify-content-between align-items-center py-3 container",
       tags$p(HTML(paste0("&copy; ", format(Sys.Date(), "%Y"), " ",
-                   unname(INSTITUTE_NAMES[package_state$INSTITUTE])
+                   unname(INSTITUTE_NAMES[.get_institute()])
                    )), class = "col-md-4 mb-0"),
       tags$ul(class = "nav col-md-4 justify-content-end")
     )

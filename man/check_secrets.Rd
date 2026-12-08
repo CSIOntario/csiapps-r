@@ -12,9 +12,13 @@ check_secrets(verbose = FALSE, sandbox = is_sandbox_mode())
 \item{sandbox}{If TRUE, the OAuth secret checks are skipped (sandbox mode
 simulates the login and needs no client credentials); instead the presence of
 \code{CSIAPPS_ACCESS_TOKEN} is reported, since that determines whether real
-registration data is available. Never errors in sandbox mode. Defaults to
-\code{\link[=is_sandbox_mode]{is_sandbox_mode()}}. See \link{csiapps-sandbox}.}
+registration data is available. Defaults to \code{\link[=is_sandbox_mode]{is_sandbox_mode()}}. See
+\link{csiapps-sandbox}.}
 }
 \description{
 Function to check that required environment variables for APPS authentication are set and valid
+}
+\details{
+Set \link[=csiapps-institute]{CSIAPPS_INSTITUTE} to the institute that
+issued your credentials. The setting is checked in both modes.
 }

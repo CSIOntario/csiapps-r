@@ -1,5 +1,10 @@
 # csiapps
 
+Set `CSIAPPS_INSTITUTE` before starting the app. Use `csipacific`,
+`csiontario`, or `csiatlantic` to select the OAuth and API host and the
+app branding. Set the variable in the deployment environment or in a
+local `.Renviron` file.
+
 ## Installation
 
 `csiapps` is distributed from

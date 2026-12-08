@@ -14,11 +14,12 @@ Functions for developing Shiny web applications.
   : Is a CSIAPPS access token available yet?
 - [`global_wrapper()`](https://csiontario.github.io/csiapps-r/reference/global_wrapper.md)
   : Wrap Global code for Shiny apps
+- [`csiapps-institute`](https://csiontario.github.io/csiapps-r/reference/csiapps-institute.md)
+  [`set_institute`](https://csiontario.github.io/csiapps-r/reference/csiapps-institute.md)
+  : Select the institute for a deployment
 - [`check_secrets()`](https://csiontario.github.io/csiapps-r/reference/check_secrets.md)
   : Function to check that required environment variables for APPS
   authentication are set and valid
-- [`set_institute()`](https://csiontario.github.io/csiapps-r/reference/set_institute.md)
-  : Set the target institute for API calls
 
 ### Quarto
 

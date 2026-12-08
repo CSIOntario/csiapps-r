@@ -51,15 +51,14 @@ docs](https://apps.csiontario.ca/api/swagger/) for the full schema.
 [`fetch_profile()`](https://csiontario.github.io/csiapps-r/reference/fetch_profile.md)
 to retrieve a single profile by ID,
 [`fetch_org_options()`](https://csiontario.github.io/csiapps-r/reference/fetch_org_options.md)
-to list available organisations,
-[`set_institute()`](https://csiontario.github.io/csiapps-r/reference/set_institute.md)
-to configure the target institute.
+to list available organisations, and
+[CSIAPPS_INSTITUTE](https://csiontario.github.io/csiapps-r/reference/csiapps-institute.md)
+to select the target institute.
 
 ## Examples
 
 ``` r
 if (FALSE) { # \dontrun{
-set_institute("csiontario")
 
 # All profiles your token can see
 profiles <- fetch_profiles(sandbox = FALSE)

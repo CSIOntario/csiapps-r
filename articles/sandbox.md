@@ -118,15 +118,13 @@ path a production login would use.
 
 Sys.setenv(CSIAPPS_ACCESS_TOKEN = "your-dev-access-token")
 
-set_institute("csiontario") # must match the institute that issued the token
-check_secrets()             # reports whether a token was found (never errors in sandbox)
+check_secrets()             # reports whether a token was found
 ```
 
 With a token set, the app’s header loads your **real** identity from
 `/me`, exactly as after a production login. Because `/me` is the *only*
-real call, you must
-[`set_institute()`](https://csiontario.github.io/csiapps-r/reference/set_institute.md)
-to match the institute that issued the token, or the lookup is rejected.
+real call, you must set `CSIAPPS_INSTITUTE` to match the institute that
+issued the token, or the lookup is rejected.
 
 If **no** token is set, the app shell still renders but shows an
 unauthenticated notice prompting you to set a read-only
@@ -452,7 +450,6 @@ library(csiapps)
 
 # 1. (Optional) simulate login for a wrapped app's /me header
 Sys.setenv(CSIAPPS_ACCESS_TOKEN = "your-dev-access-token")
-set_institute("csiontario")
 check_secrets()
 
 # 2. Point the app at a placeholder source (CSIAPPS sets the real one in production)

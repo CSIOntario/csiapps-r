@@ -24,7 +24,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">csiapps</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.3.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.3.1</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -65,7 +65,7 @@
       <img src="../logo.png" class="logo" alt=""><h1>CSIAPPS REST API</h1>
             
       
-      <small class="dont-index">Source: <a href="https://github.com/CSIOntario/csiapps-r/blob/v0.3.0/vignettes/api.Rmd" class="external-link"><code>vignettes/api.Rmd</code></a></small>
+      <small class="dont-index">Source: <a href="https://github.com/CSIOntario/csiapps-r/blob/main/vignettes/api.Rmd" class="external-link"><code>vignettes/api.Rmd</code></a></small>
       <div class="d-none name"><code>api.Rmd</code></div>
     </div>
 
@@ -116,12 +116,11 @@ the dedicated <a href="sandbox.html">Sandbox Mode</a> article.</p>
 endpoint, which can be used to check the status of the user making the
 request. This endpoint requires authentication, so if the request is
 successful, it indicates that your access token is valid and has the
-necessary permissions to access the REST API. You may need to specify
-your institute before authenticating.</p>
+necessary permissions to access the REST API. Set
+<code>CSIAPPS_INSTITUTE</code> in the environment before starting R. The
+value must match the institute that issued your credentials.</p>
 <div class="sourceCode" id="cb2"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span></span>
-<span><span class="fu"><a href="../reference/set_institute.html">set_institute</a></span><span class="op">(</span><span class="st">"csiontario"</span><span class="op">)</span> <span class="co"># also "csiatlantic"; "csipacific" is the default</span></span>
-<span></span>
 <span><span class="va">result</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/make_request.html">make_request</a></span><span class="op">(</span></span>
 <span>  endpoint <span class="op">=</span> <span class="st">"api/csiauth/v2/me/"</span>,</span>
 <span>  sandbox  <span class="op">=</span> <span class="cn">FALSE</span>            <span class="co"># /me is not emulated; it needs the real API</span></span>
@@ -153,9 +152,7 @@ Mode</a> article for that workflow.</p>
 can see, formatted as <code>label</code>/<code>value</code> pairs ready
 for a Shiny <code>selectInput()</code>:</p>
 <div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="fu"><a href="../reference/set_institute.html">set_institute</a></span><span class="op">(</span><span class="st">"csiontario"</span><span class="op">)</span></span>
-<span></span>
-<span><span class="va">orgs</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/fetch_org_options.html">fetch_org_options</a></span><span class="op">(</span>sandbox <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span>
+<code class="sourceCode R"><span><span class="va">orgs</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/fetch_org_options.html">fetch_org_options</a></span><span class="op">(</span>sandbox <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span>
 <span><span class="co"># list(list(label = "CSI Ontario", value = 1L), ...)</span></span></code></pre></div>
 <div class="section level5">
 <h5 id="doing-this-with-make_request">Doing this with <code>make_request()</code><a class="anchor" aria-label="anchor" href="#doing-this-with-make_request"></a>

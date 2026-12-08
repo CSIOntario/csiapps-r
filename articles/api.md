@@ -47,13 +47,12 @@ The most basic endpoint is the `/api/csiauth/v2/me/` endpoint, which can
 be used to check the status of the user making the request. This
 endpoint requires authentication, so if the request is successful, it
 indicates that your access token is valid and has the necessary
-permissions to access the REST API. You may need to specify your
-institute before authenticating.
+permissions to access the REST API. Set `CSIAPPS_INSTITUTE` in the
+environment before starting R. The value must match the institute that
+issued your credentials.
 
 ``` r
 
-
-set_institute("csiontario") # also "csiatlantic"; "csipacific" is the default
 
 result <- make_request(
   endpoint = "api/csiauth/v2/me/",
@@ -89,8 +88,6 @@ returns all organisations your token can see, formatted as
 `label`/`value` pairs ready for a Shiny `selectInput()`:
 
 ``` r
-
-set_institute("csiontario")
 
 orgs <- fetch_org_options(sandbox = FALSE)
 # list(list(label = "CSI Ontario", value = 1L), ...)

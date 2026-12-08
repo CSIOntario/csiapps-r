@@ -65,11 +65,9 @@ only the `csiapps.sandbox` option differs.
 
 - **The access token is used only to emulate login.** A wrapped app's
   `/me` identity is fetched from the real API with your token, so set
-  the institute with
-  [`set_institute()`](https://csiontario.github.io/csiapps-r/reference/set_institute.md)
-  to match the institute that issued it or `/me` is rejected. Everything
-  else is dummy: sport organizations and athletes come from the local
-  registry
+  the institute with `CSIAPPS_INSTITUTE` to match the institute that
+  issued it or `/me` is rejected. Everything else is dummy: sport
+  organizations and athletes come from the local registry
   ([`create_sport_org()`](https://csiontario.github.io/csiapps-r/reference/create_sport_org.md),
   [`create_profile()`](https://csiontario.github.io/csiapps-r/reference/create_profile.md))
   and warehouse reads/writes are emulated in memory. No real client data

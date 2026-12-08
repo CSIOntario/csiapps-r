@@ -41,15 +41,14 @@ exists. The structure mirrors the list elements returned by
 ## See also
 
 [`fetch_profiles()`](https://csiontario.github.io/csiapps-r/reference/fetch_profiles.md)
-to retrieve multiple profiles,
-[`set_institute()`](https://csiontario.github.io/csiapps-r/reference/set_institute.md)
-to configure the target institute.
+to retrieve multiple profiles, and
+[CSIAPPS_INSTITUTE](https://csiontario.github.io/csiapps-r/reference/csiapps-institute.md)
+to select the target institute.
 
 ## Examples
 
 ``` r
 if (FALSE) { # \dontrun{
-set_institute("csiontario")
 profile <- fetch_profile(profile_id = 123L, sandbox = FALSE)
 profile$person$first_name
 } # }

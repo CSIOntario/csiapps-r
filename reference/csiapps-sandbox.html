@@ -57,7 +57,7 @@ use clear_sandbox() to reset it between tests."><meta property="og:image" conten
 
     <a class="navbar-brand me-2" href="../index.html">csiapps</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.3.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.3.1</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -85,7 +85,7 @@ use clear_sandbox() to reset it between tests."><meta property="og:image" conten
 <div class="row">
   <main id="main" class="col-md-9"><div class="page-header">
       <img src="../logo.png" class="logo" alt=""><h1>Sandbox mode for local development</h1>
-      <small class="dont-index">Source: <a href="https://github.com/CSIOntario/csiapps-r/blob/v0.3.0/R/sandbox.R" class="external-link"><code>R/sandbox.R</code></a></small>
+      <small class="dont-index">Source: <a href="https://github.com/CSIOntario/csiapps-r/blob/main/R/sandbox.R" class="external-link"><code>R/sandbox.R</code></a></small>
       <div class="d-none name"><code>csiapps-sandbox.Rd</code></div>
     </div>
 
@@ -141,7 +141,7 @@ wrapped-app code runs in both modes; only the <code>csiapps.sandbox</code> optio
 
 <ul><li><p><strong>The access token is used only to emulate login.</strong> A wrapped app's <code>/me</code>
 identity is fetched from the real API with your token, so set the institute
-with <code><a href="set_institute.html">set_institute()</a></code> to match the institute that issued it or <code>/me</code> is
+with <code>CSIAPPS_INSTITUTE</code> to match the institute that issued it or <code>/me</code> is
 rejected. Everything else is dummy: sport organizations and athletes come
 from the local registry (<code><a href="create_sport_org.html">create_sport_org()</a></code>, <code><a href="create_profile.html">create_profile()</a></code>) and
 warehouse reads/writes are emulated in memory. No real client data is read.</p></li>

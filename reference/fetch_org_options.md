@@ -37,15 +37,13 @@ A list of named lists, each with `label` (organisation name) and `value`
 ## See also
 
 [`fetch_profiles()`](https://csiontario.github.io/csiapps-r/reference/fetch_profiles.md)
-to fetch profiles,
-[`set_institute()`](https://csiontario.github.io/csiapps-r/reference/set_institute.md)
-to configure the target institute.
+to fetch profiles. Set `CSIAPPS_INSTITUTE` in the app environment to
+select the target institute.
 
 ## Examples
 
 ``` r
 if (FALSE) { # \dontrun{
-set_institute("csiontario")
 orgs <- fetch_org_options(sandbox = FALSE)
 selectInput("org", "Organisation", choices = orgs)
 } # }

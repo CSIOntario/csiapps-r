@@ -63,17 +63,17 @@ shinyApp(ui = ui, server = server)
 To migrate this app within the `CSIAPPS` ecosystem, we can leverage
 several functions provided by `csiapps`.
 
-### 1. `set_institute()`
+### 1. Set `CSIAPPS_INSTITUTE`
 
-We specify which institute internal API calls should be made for (such
-as authentication redirects) by the application using
-[`set_institute()`](https://csiontario.github.io/csiapps-r/reference/set_institute.md).
+Set the institute in the app environment before starting R. It selects
+the OAuth and API host and the app branding.
 
-``` r
-
-# institute can be set to "csiontario", "csipacific", or "csiatlantic"
-csiapps::set_institute("csiontario")
+``` bash
+export CSIAPPS_INSTITUTE=csiontario
 ```
+
+Use the institute that issued your credentials. The accepted values are
+`csipacific`, `csiontario`, and `csiatlantic`.
 
 ### 2. `check_secrets()`
 
@@ -141,7 +141,6 @@ library(shiny)
 library(csiapps)
 
 # CSIAPPS Setup
-set_institute("csiontario")
 check_secrets()
 
 global_wrapper({
@@ -222,9 +221,8 @@ an unauthenticated notice prompting you to set a read-only
 > ([`fetch_org_options()`](https://csiontario.github.io/csiapps-r/reference/fetch_org_options.md),
 > [`fetch_profiles()`](https://csiontario.github.io/csiapps-r/reference/fetch_profiles.md))
 > come from the local dummy registry. Only `/me` uses your real token —
-> call
-> [`set_institute()`](https://csiontario.github.io/csiapps-r/reference/set_institute.md)
-> to match the institute that issued it, or that lookup is rejected.
+> set `CSIAPPS_INSTITUTE` to match the institute that issued it, or that
+> lookup is rejected.
 
 ### Deploying
 

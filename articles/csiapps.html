@@ -24,7 +24,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">csiapps</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.3.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.3.1</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -65,7 +65,7 @@
       <img src="../logo.png" class="logo" alt=""><h1>Developing Shiny Web Applications</h1>
             
       
-      <small class="dont-index">Source: <a href="https://github.com/CSIOntario/csiapps-r/blob/v0.3.0/vignettes/csiapps.Rmd" class="external-link"><code>vignettes/csiapps.Rmd</code></a></small>
+      <small class="dont-index">Source: <a href="https://github.com/CSIOntario/csiapps-r/blob/main/vignettes/csiapps.Rmd" class="external-link"><code>vignettes/csiapps.Rmd</code></a></small>
       <div class="d-none name"><code>csiapps.Rmd</code></div>
     </div>
 
@@ -138,14 +138,14 @@ authentication request.</li>
 <p>To migrate this app within the <code>CSIAPPS</code> ecosystem, we can
 leverage several functions provided by <code>csiapps</code>.</p>
 <div class="section level3">
-<h3 id="set_institute">1. <code>set_institute()</code><a class="anchor" aria-label="anchor" href="#set_institute"></a>
+<h3 id="set-csiapps_institute">1. Set <code>CSIAPPS_INSTITUTE</code><a class="anchor" aria-label="anchor" href="#set-csiapps_institute"></a>
 </h3>
-<p>We specify which institute internal API calls should be made for
-(such as authentication redirects) by the application using
-<code><a href="../reference/set_institute.html">set_institute()</a></code>.</p>
-<div class="sourceCode" id="cb2"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="co"># institute can be set to "csiontario", "csipacific", or "csiatlantic"</span></span>
-<span><span class="fu">csiapps</span><span class="fu">::</span><span class="fu"><a href="../reference/set_institute.html">set_institute</a></span><span class="op">(</span><span class="st">"csiontario"</span><span class="op">)</span></span></code></pre></div>
+<p>Set the institute in the app environment before starting R. It
+selects the OAuth and API host and the app branding.</p>
+<div class="sourceCode" id="cb2"><pre class="sourceCode bash"><code class="sourceCode bash"><span id="cb2-1"><a href="#cb2-1" tabindex="-1"></a><span class="bu">export</span> <span class="va">CSIAPPS_INSTITUTE</span><span class="op">=</span>csiontario</span></code></pre></div>
+<p>Use the institute that issued your credentials. The accepted values
+are <code>csipacific</code>, <code>csiontario</code>, and
+<code>csiatlantic</code>.</p>
 </div>
 <div class="section level3">
 <h3 id="check_secrets">2. <code>check_secrets()</code><a class="anchor" aria-label="anchor" href="#check_secrets"></a>
@@ -202,7 +202,6 @@ like this:</p>
 <span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://github.com/CSIOntario/csiapps-r" class="external-link">csiapps</a></span><span class="op">)</span></span>
 <span></span>
 <span><span class="co"># CSIAPPS Setup</span></span>
-<span><span class="fu"><a href="../reference/set_institute.html">set_institute</a></span><span class="op">(</span><span class="st">"csiontario"</span><span class="op">)</span></span>
 <span><span class="fu"><a href="../reference/check_secrets.html">check_secrets</a></span><span class="op">(</span><span class="op">)</span></span>
 <span></span>
 <span><span class="fu"><a href="../reference/global_wrapper.html">global_wrapper</a></span><span class="op">(</span><span class="op">{</span></span>
@@ -274,8 +273,8 @@ you to set a read-only <code>CSIAPPS_ACCESS_TOKEN</code>.</p>
 Warehouse calls made through <code><a href="../reference/make_request.html">make_request()</a></code> are emulated
 locally, and registration reads (<code><a href="../reference/fetch_org_options.html">fetch_org_options()</a></code>,
 <code><a href="../reference/fetch_profiles.html">fetch_profiles()</a></code>) come from the local dummy registry. Only
-<code>/me</code> uses your real token — call
-<code><a href="../reference/set_institute.html">set_institute()</a></code> to match the institute that issued it, or
+<code>/me</code> uses your real token — set
+<code>CSIAPPS_INSTITUTE</code> to match the institute that issued it, or
 that lookup is rejected.</p>
 </blockquote>
 </div>

@@ -16,6 +16,17 @@ test_that("a valid deployment value overrides a conflicting setter for URLs and 
   }
 })
 
+test_that("the footer links to each institute's bug report app", {
+  for (institute in VALID_INSTITUTES) {
+    withr::local_envvar(CSIAPPS_INSTITUTE = institute)
+    expect_match(
+      as.character(footer_ui()),
+      paste0('href="', BUG_REPORT_URLS[[institute]], '"'),
+      fixed = TRUE
+    )
+  }
+})
+
 test_that("URL resolution and app startup require at least one valid institute", {
   original <- package_state$INSTITUTE
   withr::defer(package_state$INSTITUTE <- original)

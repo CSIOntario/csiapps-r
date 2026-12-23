@@ -1,4 +1,3 @@
-
 #' Wrap Global code for Shiny apps
 #'
 #' Allows for global variable assignment and function definitions to be accessible by the server function.
@@ -19,6 +18,7 @@ global_wrapper <- function(code) {
 #' Wrapper UI for Shiny apps
 #'
 #' Provides a consistent navbar and footer, and handles authentication redirects.
+#' The footer links to the institute's bug report app.
 #'
 #' @param ... Additional UI elements to include in the main content area
 #' @param sandbox If TRUE, a "sandbox mode" banner is shown so it is obvious the
@@ -49,9 +49,14 @@ ui_wrapper <- function(..., sandbox = is_sandbox_mode()) {
       });
       "
       )),
-      tags$link(rel=" shortcut icon", href = if (.get_institute() == "csiontario") {
-        "https://csiontario.ca/wp-content/uploads/2022/04/cropped-CSIO-Favicon-192x192.png"
-      } else unname(INSTITUTE_LOGOS[.get_institute()])),
+      tags$link(
+        rel = " shortcut icon",
+        href = if (.get_institute() == "csiontario") {
+          "https://csiontario.ca/wp-content/uploads/2022/04/cropped-CSIO-Favicon-192x192.png"
+        } else {
+          unname(INSTITUTE_LOGOS[.get_institute()])
+        }
+      ),
       csi_chrome_styles()
     ),
     navbar_ui(),
@@ -59,7 +64,7 @@ ui_wrapper <- function(..., sandbox = is_sandbox_mode()) {
     fluidPage(
       shinyjs::useShinyjs(),
       style = "padding-bottom: 80px;",
-      uiOutput("auth_status"),   # Signed in as X Y + Logout or redirect text
+      uiOutput("auth_status"), # Signed in as X Y + Logout or redirect text
       # Application
       ...
     ),
@@ -87,11 +92,10 @@ ui_wrapper <- function(..., sandbox = is_sandbox_mode()) {
 #' @return A Shiny server function that wraps the provided app-specific logic with authentication handling and user info retrieval.
 #' @export
 server_wrapper <- function(
-    app_specific_logic,
-    sandbox = is_sandbox_mode(),
-    pause_on_logout = FALSE
-  ) {
-
+  app_specific_logic,
+  sandbox = is_sandbox_mode(),
+  pause_on_logout = FALSE
+) {
   function(input, output, session) {
     .get_institute()
 
@@ -100,30 +104,31 @@ server_wrapper <- function(
     # satisfy by exporting the real token process-wide. Keep those guards
     # passing with a non-secret placeholder (never a real token); actual auth
     # gating happens per-session inside make_request()/token_ready().
-    if (!isTRUE(sandbox)) .seed_env_placeholder()
+    if (!isTRUE(sandbox)) {
+      .seed_env_placeholder()
+    }
 
     user_token <- reactiveVal(NULL)
-    userinfo   <- reactiveVal(NULL)
+    userinfo <- reactiveVal(NULL)
     logged_out <- reactiveVal(FALSE)
 
     if (isTRUE(sandbox)) {
-
       # ---------------- Sandbox: simulate the redirect ----------------
       # Skip the OAuth handshake entirely and seed the token from the
       # environment; the shared observeEvent() below consumes it exactly
       # as it would a token obtained from a real login.
       .sandbox_seed_session(user_token)
-
     } else {
-
       # ---------------- CSI OAuth2 PKCE flow ----------------
 
       observe({
-        if (isTRUE(logged_out())) return()
+        if (isTRUE(logged_out())) {
+          return()
+        }
         query <- parseQueryString(session$clientData$url_search)
-        code  <- query$code
+        code <- query$code
         state <- query$state
-        err   <- query$error
+        err <- query$error
         err_desc <- query$error_description
 
         if (!is.null(err)) {
@@ -138,20 +143,24 @@ server_wrapper <- function(
           st <- pkce_state_encode(pk$verifier)
 
           csi_client <- httr2::oauth_client(
-            id        = Sys.getenv("CSIAPPS_CLIENT_ID"),
+            id = Sys.getenv("CSIAPPS_CLIENT_ID"),
             token_url = CSIAPPS_TOKEN_URL(),
-            secret    = if (nzchar(Sys.getenv("CSIAPPS_CLIENT_SECRET"))) Sys.getenv("CSIAPPS_CLIENT_SECRET") else NULL
+            secret = if (nzchar(Sys.getenv("CSIAPPS_CLIENT_SECRET"))) {
+              Sys.getenv("CSIAPPS_CLIENT_SECRET")
+            } else {
+              NULL
+            }
           )
 
           auth_url <- httr2::oauth_flow_auth_code_url(
-            client       = csi_client,
-            auth_url     = CSIAPPS_AUTH_URL(),
+            client = csi_client,
+            auth_url = CSIAPPS_AUTH_URL(),
             redirect_uri = Sys.getenv("CSIAPPS_REDIRECT_URI"),
-            scope        = Sys.getenv("CSIAPPS_SCOPE", "read write"),
-            auth_params  = list(
-              code_challenge        = pk$challenge,
+            scope = Sys.getenv("CSIAPPS_SCOPE", "read write"),
+            auth_params = list(
+              code_challenge = pk$challenge,
               code_challenge_method = pk$method,
-              state                 = st
+              state = st
             )
           )
 
@@ -166,14 +175,16 @@ server_wrapper <- function(
             decoded <- pkce_state_decode(state)
             verifier <- decoded$v
           }
-          token <- tryCatch(exchange_code_for_token(code, code_verifier = verifier), error = function(e) {
-            message("[csiapps] token exchange failed: ", conditionMessage(e))
-            list(error = "token_exchange_failed")
-          })
+          token <- tryCatch(
+            exchange_code_for_token(code, code_verifier = verifier),
+            error = function(e) {
+              message("[csiapps] token exchange failed: ", conditionMessage(e))
+              list(error = "token_exchange_failed")
+            }
+          )
           user_token(token)
         }
       })
-
     }
 
     # Load /me after a token becomes available for this session.
@@ -187,37 +198,45 @@ server_wrapper <- function(
       .set_session_token(session, NULL)
 
       # Bail if token exchange failed
-      if (is.null(tok) || !is.null(tok$error)) return()
+      if (is.null(tok) || !is.null(tok$error)) {
+        return()
+      }
 
       access_token <- tok$access_token
 
-      if (is.null(access_token) || !nzchar(access_token)) return()
+      if (is.null(access_token) || !nzchar(access_token)) {
+        return()
+      }
 
       # 1) Store the token per-session (never a process-global env var -> no
       #    cross-user leakage). It goes into a reactiveVal so app reactives
       #    gated on it (via make_request()/token_ready()) re-run on login.
       .set_session_token(session, access_token)
-      if (!isTRUE(sandbox)) shiny::updateQueryString("", mode = "replace", session = session)
+      if (!isTRUE(sandbox)) {
+        shiny::updateQueryString("", mode = "replace", session = session)
+      }
 
       # 2) Load /me for first_name / last_name (for header). Guarded so an
       #    expired or rejected token degrades gracefully instead of crashing
       #    the session (e.g. a stale local token in sandbox mode).
       if (!is.null(CSIAPPS_USERINFO_URL()) && nzchar(CSIAPPS_USERINFO_URL())) {
-        ui_me <- tryCatch({
-          req <- httr2::request(CSIAPPS_USERINFO_URL()) |>
-            httr2::req_auth_bearer_token(access_token)
-          resp <- httr2::req_perform(req)
-          httr2::resp_body_json(resp, simplifyVector = TRUE)
-        }, error = function(e) {
-          showNotification(
-            paste("Error loading user info:", conditionMessage(e)),
-            type = "error"
-          )
-          NULL
-        })
+        ui_me <- tryCatch(
+          {
+            req <- httr2::request(CSIAPPS_USERINFO_URL()) |>
+              httr2::req_auth_bearer_token(access_token)
+            resp <- httr2::req_perform(req)
+            httr2::resp_body_json(resp, simplifyVector = TRUE)
+          },
+          error = function(e) {
+            showNotification(
+              paste("Error loading user info:", conditionMessage(e)),
+              type = "error"
+            )
+            NULL
+          }
+        )
         if (!is.null(ui_me)) userinfo(ui_me)
       }
-
     })
 
     # A rejected API token invalidates the session instead of leaving protected data visible.
@@ -237,7 +256,10 @@ server_wrapper <- function(
     # Auth status UI: first/last name + logout
     output$auth_status <- renderUI({
       if (isTRUE(logged_out())) {
-        return(tagList(tags$p("Signed out. Select Sign in to continue."), actionButton("csiapps_sign_in", "Sign in")))
+        return(tagList(
+          tags$p("Signed out. Select Sign in to continue."),
+          actionButton("csiapps_sign_in", "Sign in")
+        ))
       }
 
       tok <- user_token()
@@ -248,22 +270,34 @@ server_wrapper <- function(
 
       if (!is.null(tok$error)) {
         return(tagList(
-          tags$p(if (identical(tok$error, "session_expired")) "Your session has expired. Please sign in again." else "Authentication error (see logs)."),
+          tags$p(
+            if (identical(tok$error, "session_expired")) {
+              "Your session has expired. Please sign in again."
+            } else {
+              "Authentication error (see logs)."
+            }
+          ),
           actionButton("csiapps_sign_in", "Sign in")
         ))
       }
 
       if (isTRUE(tok$unauthenticated)) {
-        return(tags$p(HTML("Not authenticated &mdash; set CSIAPPS_ACCESS_TOKEN to emulate login in sandbox mode.")))
+        return(tags$p(HTML(
+          "Not authenticated &mdash; set CSIAPPS_ACCESS_TOKEN to emulate login in sandbox mode."
+        )))
       }
 
       ui_me <- userinfo()
-      name_text <- if (!is.null(ui_me$first_name) && !is.null(ui_me$last_name)) {
+      name_text <- if (
+        !is.null(ui_me$first_name) && !is.null(ui_me$last_name)
+      ) {
         sprintf("Signed in as %s %s", ui_me$first_name, ui_me$last_name)
       } else {
         "Signed in"
       }
-      if (isTRUE(sandbox)) name_text <- paste0(name_text, " (sandbox)")
+      if (isTRUE(sandbox)) {
+        name_text <- paste0(name_text, " (sandbox)")
+      }
 
       tagList(
         br(),
@@ -292,13 +326,14 @@ server_wrapper <- function(
     # so helpers/values the server fn captured from its defining scope became
     # unreachable ("could not find ...") from inside its observers.
     app_specific_logic(input, output, session)
-
   }
 }
 
 .redirect_current <- function(session) {
   path <- shiny::isolate(session$clientData$url_pathname)
-  if (is.null(path) || !nzchar(path)) path <- "/"
+  if (is.null(path) || !nzchar(path)) {
+    path <- "/"
+  }
   session$sendCustomMessage("csip_redirect", path)
   invisible(path)
 }
@@ -320,23 +355,23 @@ csi_chrome_styles <- function() {
   # "dark" for the older dark-slab look (which adds a white plate behind the
   # logo for contrast). Everything is scoped by id and marked `!important` so a
   # wrapped app's theme/CSS cannot override it.
-  theme  <- "neutral"
-  accent <- "#d81f26"  # CSI red
+  theme <- "neutral"
+  accent <- "#d81f26" # CSI red
 
   if (identical(theme, "dark")) {
-    bar_bg        <- "#212529"
-    bar_text      <- "#ffffff"
+    bar_bg <- "#212529"
+    bar_text <- "#ffffff"
     navbar_shadow <- ""
-    logo_plate    <- "
+    logo_plate <- "
     #csi-navbar .navbar-brand img {
       background: #ffffff; padding: 4px 8px; border-radius: 6px;
     }"
     footer_border <- sprintf("border-top: 3px solid %s !important;", accent)
   } else {
-    bar_bg        <- "#ffffff"
-    bar_text      <- "#1f2937"
+    bar_bg <- "#ffffff"
+    bar_text <- "#1f2937"
     navbar_shadow <- "box-shadow: 0 2px 4px rgba(0,0,0,.06), 0 1px 2px rgba(0,0,0,.04);"
-    logo_plate    <- ""
+    logo_plate <- ""
     footer_border <- "border-top: 1px solid #e6e6e6 !important;"
   }
 
@@ -381,7 +416,12 @@ csi_chrome_styles <- function() {
     }
     #footer p, #footer a { color: %2$s !important; }
     ",
-    bar_bg, bar_text, accent, navbar_shadow, logo_plate, footer_border
+    bar_bg,
+    bar_text,
+    accent,
+    navbar_shadow,
+    logo_plate,
+    footer_border
   )))
 }
 
@@ -395,6 +435,13 @@ INSTITUTE_NAMES <- c(
   csipacific = "CSI Pacific",
   csiontario = "CSI Ontario",
   csiatlantic = "CSI Atlantic"
+)
+
+# Deployments of CSIOntario/bug-reports.
+BUG_REPORT_URLS <- c(
+  csiontario = "https://01a291c1-5839-2139-a76f-6940b5fa377b.share.connect.posit.cloud/",
+  csipacific = "https://01a2a50e-ec83-219f-23a8-a14836a564f8.share.connect.posit.cloud/",
+  csiatlantic = "https://01a2a518-2881-5c50-b55d-6ce4f7522bc5.share.connect.posit.cloud/"
 )
 
 navbar_ui <- function() {
@@ -419,15 +466,35 @@ navbar_ui <- function() {
 }
 
 footer_ui <- function() {
+  bug_report_url <- unname(BUG_REPORT_URLS[.get_institute()])
   tags$footer(
     id = "footer",
     class = "mt-4 bg-dark text-white border-top border-light fixed-bottom",
     tags$div(
       class = "d-flex flex-wrap justify-content-between align-items-center py-3 container",
-      tags$p(HTML(paste0("&copy; ", format(Sys.Date(), "%Y"), " ",
-                   unname(INSTITUTE_NAMES[.get_institute()])
-                   )), class = "col-md-4 mb-0"),
-      tags$ul(class = "nav col-md-4 justify-content-end")
+      # Inline because Bootstrap 3 apps do not have the flex classes above.
+      style = "display: flex; align-items: baseline !important;",
+      tags$p(
+        HTML(paste0(
+          "&copy; ",
+          format(Sys.Date(), "%Y"),
+          " ",
+          unname(INSTITUTE_NAMES[.get_institute()])
+        )),
+        class = "col-md-4 mb-0"
+      ),
+      tags$a(
+        "Report a bug",
+        href = bug_report_url,
+        target = "_blank",
+        rel = "noopener",
+        style = "margin-left: auto; padding: 0 15px;",
+        # Tells the bug report app which app to preselect.
+        onclick = sprintf(
+          "this.href = '%s?from=' + encodeURIComponent(location.hostname + location.pathname)",
+          bug_report_url
+        )
+      )
     )
   )
 }

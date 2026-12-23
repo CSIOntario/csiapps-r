@@ -18,4 +18,5 @@ A Shiny UI object with a navbar, footer, and main content area
 }
 \description{
 Provides a consistent navbar and footer, and handles authentication redirects.
+The footer links to the institute's bug report app.
 }

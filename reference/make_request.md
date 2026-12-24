@@ -71,9 +71,9 @@ make_request(
 
 - paginate:
 
-  Follow [`next`](https://rdrr.io/r/base/Control.html) links, or use
-  `count`/`results` with limit/offset when links are absent or null.
-  Defaults to FALSE.
+  Follow [`next`](https://rdrr.io/r/base/Control.html) links or
+  `next_offset` values, or use `count`/`results` with limit/offset when
+  both are absent or null. Defaults to FALSE.
 
 - max_pages:
 

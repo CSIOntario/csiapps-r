@@ -47,6 +47,23 @@ test_that("next links still work and page caps cannot silently truncate records"
   expect_error(make_request("api/records/", token = "fake", sandbox = FALSE, paginate = TRUE, max_pages = 1), "max_pages")
 })
 
+test_that("next_offset pages without a count or next link are all fetched", {
+  withr::local_envvar(CSIAPPS_INSTITUTE = "csipacific")
+  urls <- character()
+  httr2::local_mocked_responses(function(req) {
+    urls <<- c(urls, req$url)
+    offset <- (length(urls) - 1L) * 500L
+    more <- length(urls) < 3L
+    compat_response(list(count = NULL, next_offset = if (more) offset + 500L else NULL, has_next = more,
+                         results = list(list(id = offset))))
+  })
+  pages <- make_request("api/registration/v2/report-rows/", token = "fake", sandbox = FALSE,
+                        query = list(role_id = 1L, limit = 500L), paginate = TRUE)
+  expect_equal(vapply(pages, function(p) p$results[[1]]$id, integer(1)), c(0L, 500L, 1000L))
+  expect_match(urls[2:3], "role_id=1&limit=500", fixed = TRUE)
+  expect_match(urls[3], "offset=1000", fixed = TRUE)
+})
+
 test_that("writes can explicitly disable retries and empty success bodies parse cleanly", {
   withr::local_envvar(CSIAPPS_INSTITUTE = "csipacific")
   calls <- 0L

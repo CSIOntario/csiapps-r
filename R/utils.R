@@ -524,7 +524,7 @@ token_ready <- function() {
 #' @param token Authentication token. When not provided, it is resolved for the current Shiny session (the token stored by [server_wrapper()]), falling back to the `CSIAPPS_ACCESS_TOKEN` environment variable outside a session. Inside a Shiny session a not-yet-available token does not error: the request is cancelled quietly with [shiny::req()], and the calling reactive or observer re-runs automatically once login completes (see [token_ready()]). Outside Shiny a missing token raises an error.
 #' @param timeout Request timeout in seconds; defaults to 20
 #' @param verbose If TRUE, prints request and response details to the console for debugging purposes
-#' @param paginate Follow `next` links, or use `count`/`results` with limit/offset when links are absent or null. Defaults to FALSE.
+#' @param paginate Follow `next` links or `next_offset` values, or use `count`/`results` with limit/offset when both are absent or null. Defaults to FALSE.
 #' @param max_pages Maximum number of pages to fetch when paginate = TRUE; defaults to 50. An error is raised if more pages remain, preventing silent truncation.
 #' @param query_multi How to encode vector query values. Defaults to `"error"`; use `"explode"` for repeated parameters such as `subject=1&subject=2`.
 #' @param retry_max_tries Maximum HTTP attempts per page. Defaults to 3; use 1 for writes that must not be retried automatically.
@@ -658,9 +658,11 @@ make_request <- function(
     page <- parse_response(httr2::req_perform(req))
     pages[[length(pages) + 1L]] <- page
     offset <- offset + length(page$results %||% list())
-    next_url <- page$`next`
+    next_url <- page[["next"]] # `$` would also match `next_offset`
     if (!is.null(next_url) && nzchar(next_url)) {
       next_req <- httr2::req_url(req, next_url)
+    } else if (!is.null(page$next_offset)) {
+      next_req <- httr2::req_url_query(req, offset = page$next_offset)
     } else if (!is.null(page$count) && !is.null(page$results)) {
       if (offset >= page$count) break
       if (!length(page$results)) stop("Pagination ended before all records were returned.", call. = FALSE)

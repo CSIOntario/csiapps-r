@@ -38,7 +38,7 @@ make_request(
 
 \item{verbose}{If TRUE, prints request and response details to the console for debugging purposes}
 
-\item{paginate}{Follow \code{next} links, or use \code{count}/\code{results} with limit/offset when links are absent or null. Defaults to FALSE.}
+\item{paginate}{Follow \code{next} links or \code{next_offset} values, or use \code{count}/\code{results} with limit/offset when both are absent or null. Defaults to FALSE.}
 
 \item{max_pages}{Maximum number of pages to fetch when paginate = TRUE; defaults to 50. An error is raised if more pages remain, preventing silent truncation.}
 

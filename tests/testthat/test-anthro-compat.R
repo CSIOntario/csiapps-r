@@ -118,6 +118,34 @@ test_that("token exchange failures remain reviewable instead of crashing the ses
   })
 })
 
+test_that("login failures are logged without leaking response bodies or forging log lines", {
+  withr::local_envvar(CSIAPPS_INSTITUTE = "csipacific", CSIAPPS_CLIENT_ID = "fake-client", CSIAPPS_CLIENT_SECRET = NA,
+                     CSIAPPS_REDIRECT_URI = "http://127.0.0.1:6059/", CSIAPPS_ACCESS_TOKEN = NA)
+  login_log <- function(url_search) {
+    shiny::testServer(server_wrapper(function(input, output, session) {}, sandbox = FALSE), {
+      session$clientData <- list(url_search = url_search, url_pathname = "/")
+      log <<- testthat::capture_messages(session$flushReact())
+    })
+    log
+  }
+  log <- NULL
+
+  expect_identical(login_log("?error=access_denied"), "[csiapps] login failed: access_denied \n")
+  expect_identical(login_log("?error=access_denied&error_description=no%0Aforged"),
+                   "[csiapps] login failed: access_denied no\\nforged\n")
+
+  httr2::local_mocked_responses(function(req) compat_response(list(error = "invalid_client", detail = "private"), 401L))
+  expect_identical(login_log("?code=fake"), "[csiapps] token exchange failed: HTTP 401 invalid_client\n")
+  httr2::local_mocked_responses(function(req) httr2::response(status_code = 502L, body = charToRaw("<html>private</html>")))
+  expect_identical(login_log("?code=fake"), "[csiapps] token exchange failed: HTTP 502 \n")
+
+  local_mocked_bindings(exchange_code_for_token = function(...) list(access_token = "secret-token"))
+  httr2::local_mocked_responses(function(req) compat_response(list(detail = "private"), 500L))
+  me_log <- login_log("?code=fake")
+  expect_match(me_log, "loading user info failed: HTTP 500", fixed = TRUE)
+  expect_no_match(me_log, "secret-token|private")
+})
+
 test_that("profile helpers share session invalidation on rejected credentials", {
   withr::local_envvar(CSIAPPS_INSTITUTE = "csipacific")
   session <- shiny::MockShinySession$new(); withr::defer(session$close())

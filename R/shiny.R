@@ -132,6 +132,8 @@ server_wrapper <- function(
         err_desc <- query$error_description
 
         if (!is.null(err)) {
+          # encodeString: these come from the URL, so a newline could forge a log line.
+          message("[csiapps] login failed: ", encodeString(err), " ", encodeString(err_desc))
           user_token(list(error = err, error_description = err_desc))
           .set_session_token(session, NULL)
           return()
@@ -229,6 +231,7 @@ server_wrapper <- function(
             httr2::resp_body_json(resp, simplifyVector = TRUE)
           },
           error = function(e) {
+            message("[csiapps] loading user info failed: ", conditionMessage(e))
             showNotification(
               paste("Error loading user info:", conditionMessage(e)),
               type = "error"

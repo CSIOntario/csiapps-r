@@ -378,6 +378,8 @@ exchange_code_for_token <- function(code, code_verifier = NULL) {
   if (status >= 200 && status < 300) {
     body
   } else {
+    # Only the OAuth error code: the rest of the body may hold sensitive details.
+    message("[csiapps] token exchange failed: HTTP ", status, " ", if (is.list(body)) body[["error"]])
     list(
       error   = "token_exchange_http_error",
       status  = status,

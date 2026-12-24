@@ -213,7 +213,8 @@ server_wrapper <- function(
       #    gated on it (via make_request()/token_ready()) re-run on login.
       .set_session_token(session, access_token)
       if (!isTRUE(sandbox)) {
-        shiny::updateQueryString("", mode = "replace", session = session)
+        # The path, not "": an empty address keeps ?code=, and a reload would reuse the spent code.
+        shiny::updateQueryString(session$clientData$url_pathname, mode = "replace", session = session)
       }
 
       # 2) Load /me for first_name / last_name (for header). Guarded so an

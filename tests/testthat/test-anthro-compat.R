@@ -91,10 +91,13 @@ test_that("the real wrapper authenticates, clears callback parameters and stays 
                      CSIAPPS_REDIRECT_URI = "http://127.0.0.1:6059/", CSIAPPS_ACCESS_TOKEN = NA)
   local_mocked_bindings(exchange_code_for_token = function(...) list(access_token = "wrapper-token"))
   httr2::local_mocked_responses(function(req) compat_response(list(first_name = "Demo", last_name = "Practitioner")))
+  address <- NULL
+  local_mocked_bindings(updateQueryString = function(queryString, ...) address <<- queryString, .package = "shiny")
   shiny::testServer(server_wrapper(function(input, output, session) {}, sandbox = FALSE, pause_on_logout = TRUE), {
     session$clientData <- list(url_search = "?code=fake", url_pathname = "/")
     expect_no_error(session$flushReact())
     expect_true(token_ready())
+    expect_identical(address, "/") # the spent code must leave the address
     expect_match(paste(unlist(output$auth_status), collapse = " "), "Demo Practitioner")
     session$setInputs(logout = 1)
     expect_false(token_ready())

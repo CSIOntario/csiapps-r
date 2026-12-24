@@ -414,7 +414,8 @@ csi_chrome_styles <- function() {
       %6$s
       z-index: 1030;
     }
-    #footer p, #footer a { color: %2$s !important; }
+    #footer p { color: %2$s !important; }
+    #footer a { color: #0d6efd !important; text-decoration: underline !important; }
     ",
     bar_bg,
     bar_text,

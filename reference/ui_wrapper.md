@@ -1,7 +1,7 @@
 # Wrapper UI for Shiny apps
 
 Provides a consistent navbar and footer, and handles authentication
-redirects.
+redirects. The footer links to the institute's bug report app.
 
 ## Usage
 
